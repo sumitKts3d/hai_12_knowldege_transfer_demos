@@ -1,0 +1,27 @@
+# secrets and local configuration
+.env
+config.json
+**/data/config.json
+
+# build output and installed packages
+node_modules/
+dist/
+
+# vendored HOOPS SDK packages (copied in by the CodeCraft build or by hand)
+@ts3d-hoops/
+**/@ts3d-hoops/
+
+# run-time data: indexes, library datasets, SCS models, thumbnails, uploads, probes
+**/data/
+
+# CAD and model files stay out of the repository
+*.scs
+*.faiss
+*.meta
+
+# tools
+.claude/settings.local.json
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

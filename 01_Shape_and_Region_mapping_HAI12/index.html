@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>HOOPS AI 1.2 - Shape Similarity Demo</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Shape similarity <span class="tag">HOOPS AI 1.2</span></h1>
+      <p>Pick a part. HOOPS AI finds the most similar parts in the chosen library by 3D shape.</p>
+    </header>
+    <section class="controls">
+      <label>Target part
+        <select id="target"></select>
+      </label>
+      <span class="or">or</span>
+      <label class="upload">Upload a CAD file <input id="file" type="file" /></label>
+      <label>Search in
+        <select id="lib"></select>
+      </label>
+      <button id="build" class="secondary" hidden>Index this library</button>
+      <button id="removeLib" class="link" hidden title="Forget this folder (its files are not touched)">Remove folder</button>
+      <label>Show top
+        <select id="topk"><option>3</option><option selected>5</option><option>8</option></select>
+      </label>
+      <label class="check" title="Hide results that are the target itself in another file or format (score 0.97 or more), and fold results that are one part in several formats into one row">
+        <input id="hidecopies" type="checkbox" checked /> Hide copies
+      </label>
+      <label title="Results scoring at least this against the target count as the target itself (the same part in another file or format)">Copy if score ≥
+        <input id="copycut" type="number" min="0.5" max="1" step="0.01" value="0.80" />
+      </label>
+      <button id="go">Find similar parts</button>
+      <span id="status" class="status"></span>
+    </section>
+    <section class="addfolder" id="addfolder" hidden>
+      <label class="grow">Folder with your parts (paste the path, subfolders included)
+        <input id="fpath" type="text" placeholder="C:\Users\...\My demo parts" />
+      </label>
+      <label>Name in the list
+        <input id="fname" type="text" placeholder="e.g. Brackets demo set" />
+      </label>
+      <label>Skip subfolders (optional)
+        <input id="fexclude" type="text" placeholder="e.g. archive; old" />
+      </label>
+      <button id="fadd">Add and index</button>
+      <button id="fcancel" class="secondary">Cancel</button>
+    </section>
+    <main>
+      <div class="pane">
+        <div class="pane-title"><span class="badge">Target</span> <b id="tname">-</b></div>
+        <iframe id="tview" title="Target"></iframe>
+      </div>
+      <div class="pane">
+        <div class="pane-title"><span class="badge src">Similar part</span> <b id="sname">-</b> <span id="sscore" class="score"></span></div>
+        <iframe id="sview" title="Similar part"></iframe>
+      </div>
+      <div id="splitter" class="splitter" title="Drag to resize the results panel"></div>
+      <aside class="results">
+        <h2>Most similar</h2>
+        <ol id="hits"><li class="empty">Run a search to see results.</li></ol>
+        <p class="note" id="note"></p>
+        <section class="regions">
+          <h2>Region mapping <span class="tag small">HOOPS AI 1.2</span></h2>
+          <p class="hint" id="rhint">Pick a similar part, then map its regions onto the target.</p>
+          <button id="map" disabled>Map regions</button>
+          <div class="pickbox">
+            <button id="pick" class="secondary" disabled title="Click faces on the target to add or remove them">Pick faces on target</button>
+            <span id="pickinfo" class="hint"></span>
+            <div class="pickact"><button id="mapsel" disabled>Map selection to source</button><button id="pickclear" class="link" disabled>Clear</button></div>
+          </div>
+          <div id="rstatus" class="status"></div>
+          <ol id="rlist"></ol>
+          <p class="note" id="rnote"></p>
+        </section>
+      </aside>
+    </main>
+    <div id="preview" class="preview" hidden>
+      <div class="pcard" role="dialog" aria-modal="true" aria-labelledby="ptitle">
+        <div class="phead"><b id="ptitle"></b><span id="pscore" class="sc"></span><button id="pclose" class="link" aria-label="Close">✕</button></div>
+        <img id="pimg" alt="" />
+        <div class="psub" id="psub"></div>
+        <div class="pact"><button id="pload">Load in viewer</button><button id="pnext" class="secondary">Next ›</button></div>
+      </div>
+    </div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
