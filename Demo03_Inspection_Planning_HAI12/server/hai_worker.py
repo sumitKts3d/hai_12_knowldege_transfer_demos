@@ -270,7 +270,7 @@ class Hai:
             if not k1 or not k2:
                 raise RuntimeError("Encoding produced no body for %s" % os.path.basename(first if not k1 else second))
             # the body a search hit named (a multi-body file has one PartKey per body); first body if out of range
-            pick = lambda keys, b: next((k for k in keys if k.body_index == int(b)), keys[0])
+            pick = lambda keys, b: next((k for k in keys if int(k.body_index or 0) == int(b or 0)), keys[0])
             key1, key2 = pick(k1, first_body), pick(k2, second_body)
             parts = []
             for key, name in ((key1, first), (key2, second)):
@@ -289,7 +289,7 @@ class Hai:
                   "score": float(p.score), "flags": sorted(f.value for f in p.flags)} for p in rmap.pairs]
         return {"version": self.version, "aligned": bool(rmap.aligned), "pairs": pairs,
                 "added": [describe(p2, a.faces) for a in rmap.added],
-                "bodies": [n1, n2], "body_index": [int(key1.body_index), int(key2.body_index)],
+                "bodies": [n1, n2], "body_index": [int(key1.body_index or 0), int(key2.body_index or 0)],
                 "source_kinds": [int(k) for k in p1.surface_kinds], "target_kinds": [int(k) for k in p2.surface_kinds]}
 
     def map_parts(self, source, target, source_dir, target_dir, limit, source_body=0, target_body=0,
@@ -324,7 +324,7 @@ class Hai:
             keys = cat.find(pathlib.Path(cad))
             if not keys:
                 raise RuntimeError("Encoding produced no body for %s" % os.path.basename(cad))
-            key = next((k for k in keys if k.body_index == int(body)), keys[0])
+            key = next((k for k in keys if int(k.body_index or 0) == int(body or 0)), keys[0])
             try:
                 part = RegionPart.from_catalog(cat, [key])[0]
             except ValueError as e:
@@ -338,7 +338,7 @@ class Hai:
         regions, cov = build_regions(part, fits, detected)
         out = {"contract": "hai.regions/0.2", "source": "hoops_ai %s region_matching (detect_regions + fit_surfaces)" % self.version,
                "part": {"file": os.path.basename(cad), "faces": cov["faces"], "units_scale": float(part.length_unit_scale),
-                        "diagonal": float(part.diagonal)}, "body_index": int(key.body_index), "coverage": cov, "regions": regions}
+                        "diagonal": float(part.diagonal)}, "body_index": int(key.body_index or 0), "coverage": cov, "regions": regions}
         cache.parent.mkdir(parents=True, exist_ok=True)
         cache.write_text(json.dumps(out), encoding="utf-8")
         return out
@@ -416,7 +416,9 @@ def main():
             send({"id": req.get("id"), "ok": True, "result": res})
         except Exception as e:
             traceback.print_exc()
-            send({"id": req.get("id"), "ok": False, "error": "%s: %s" % (type(e).__name__, e)})
+            tb = traceback.extract_tb(e.__traceback__)[-3:]  # where it failed, for the server log and the page
+            send({"id": req.get("id"), "ok": False, "error": "%s: %s" % (type(e).__name__, e),
+                  "where": " <- ".join("%s:%d %s" % (os.path.basename(f.filename), f.lineno, f.name) for f in reversed(tb))})
 
 
 if __name__ == "__main__":  # required: embed_shape_batch spawns processes on Windows

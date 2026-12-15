@@ -14,7 +14,8 @@ Each demo stands on its own, and later demos build on the earlier ones.
 | 01 | [Shape and region mapping](Demo01_Shape_and_Region_mapping_HAI12/) | Shape search across libraries; automatic and user-selected region mapping between two parts | v1 |
 | 02 | [Ontology in CAD](Demo02_Ontology_in_CAD_HAI12/) | Demo 01 plus an Ontology switch on the region panel: vocabulary concepts per region pair (source → target), rulebook checks on the target; machining and sheet-metal episodes | v1 |
 | 03 | [Inspection planning](Demo03_Inspection_Planning_HAI12/) | Reuse a known part's QIF inspection plan on a new part: shape search with QIF badges, region mapping, QIF features placed on HAI regions, check workbench with ISO 286 tolerance prediction and QIF 3 export; Box and NIST episodes | v1 |
-| 04–05 | *planned* | Use cases on top of the region map (setup and fixtures, CAE, injection moulding, PMI transfer) | — |
+| 04 | [Setup and fixtures](Demo04_Setup_and_Fixtures_HAI12/) | Reuse a known part's machining setup on a new part: shape search over the MTC setup library (parts with NC programs), known setup regions placed on HAI regions, operations with tool-fit and reach checks and the tested speed/feed of the 20-plate experiment, setup sheet export | v1 |
+| 05 | *planned* | Use cases on top of the region map (CAE, injection moulding, PMI transfer) | — |
 
 ## How the demos fit together
 

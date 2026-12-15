@@ -1,0 +1,4360 @@
+{
+ "about": "Setup knowledge of the NIST MTC CRADA parts, extracted from their NC programs, QIF results and setup workbooks (setup_tooling_transfer_v3). Region ids are the v3 ids; the demo binds them to HOOPS AI regions of each part by kind and size.",
+ "library": [
+  {
+   "id": "PLATE",
+   "name": "MTC plate",
+   "file": "nist_mtc_crada_plate_rev-A.stp",
+   "has_setup": true,
+   "data": "real",
+   "parts": 20,
+   "nc": 20,
+   "dims": "120 \u00d7 71.16 \u00d7 4.5 mm",
+   "families": {
+    "hole": 17,
+    "slot": 3,
+    "engrave": 1,
+    "face": 1
+   },
+   "regions": [
+    {
+     "id": "P1",
+     "side": "top",
+     "name": "Top face",
+     "desc": "Faced top surface",
+     "kind": "face",
+     "size": null,
+     "count": 1,
+     "features": [
+      "PLANE1"
+     ],
+     "items": [
+      "FLATNESS1"
+     ],
+     "note": null,
+     "evidence": "doe",
+     "ops": [
+      {
+       "tool": "T15",
+       "strategy": [
+        {
+         "label": "Pattern",
+         "value": "Single pass at Z0",
+         "conf": "Extracted",
+         "note": null
+        }
+       ],
+       "strategy_src": "Identical in all 19 complete plate programs (plate 4 is a partial rerun)",
+       "name": "3\" face mill",
+       "type": "Face mill",
+       "dia": 3.0,
+       "short": null,
+       "long": null,
+       "op": "Face",
+       "candidates": [
+        {
+         "plate": 1,
+         "length": "Short",
+         "speed": "High",
+         "feed": "High",
+         "rpm": 5000,
+         "ipm": 120.0,
+         "time": 0.08,
+         "util": 0.11,
+         "fails": 0,
+         "tool_util": 0.11,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 2,
+         "length": "Short",
+         "speed": "High",
+         "feed": "Medium",
+         "rpm": 5000,
+         "ipm": 90.0,
+         "time": 0.11,
+         "util": 0.164,
+         "fails": 0,
+         "tool_util": 0.164,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 3,
+         "length": "Short",
+         "speed": "High",
+         "feed": "Low",
+         "rpm": 5000,
+         "ipm": 60.0,
+         "time": 0.16,
+         "util": 0.112,
+         "fails": 0,
+         "tool_util": 0.112,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 5,
+         "length": "Short",
+         "speed": "Medium",
+         "feed": "Medium",
+         "rpm": 3750,
+         "ipm": 90.0,
+         "time": 0.11,
+         "util": 0.126,
+         "fails": 0,
+         "tool_util": 0.126,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 6,
+         "length": "Short",
+         "speed": "Medium",
+         "feed": "Low",
+         "rpm": 3750,
+         "ipm": 60.0,
+         "time": 0.16,
+         "util": 0.118,
+         "fails": 0,
+         "tool_util": 0.118,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 7,
+         "length": "Short",
+         "speed": "Low",
+         "feed": "High",
+         "rpm": 2000,
+         "ipm": 120.0,
+         "time": 0.08,
+         "util": 0.126,
+         "fails": 0,
+         "tool_util": 0.126,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 8,
+         "length": "Short",
+         "speed": "Low",
+         "feed": "Medium",
+         "rpm": 2000,
+         "ipm": 90.0,
+         "time": 0.11,
+         "util": 0.118,
+         "fails": 0,
+         "tool_util": 0.118,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 9,
+         "length": "Short",
+         "speed": "Low",
+         "feed": "Low",
+         "rpm": 2000,
+         "ipm": 60.0,
+         "time": 0.16,
+         "util": 0.094,
+         "fails": 0,
+         "tool_util": 0.094,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 10,
+         "length": "Long",
+         "speed": "High",
+         "feed": "High",
+         "rpm": 5000,
+         "ipm": 120.0,
+         "time": 0.08,
+         "util": 0.156,
+         "fails": 0,
+         "tool_util": 0.156,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 11,
+         "length": "Long",
+         "speed": "High",
+         "feed": "Medium",
+         "rpm": 5000,
+         "ipm": 90.0,
+         "time": 0.11,
+         "util": 0.186,
+         "fails": 0,
+         "tool_util": 0.186,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 12,
+         "length": "Long",
+         "speed": "High",
+         "feed": "Low",
+         "rpm": 5000,
+         "ipm": 60.0,
+         "time": 0.16,
+         "util": 0.146,
+         "fails": 0,
+         "tool_util": 0.146,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 13,
+         "length": "Long",
+         "speed": "Medium",
+         "feed": "High",
+         "rpm": 3750,
+         "ipm": 120.0,
+         "time": 0.08,
+         "util": 0.164,
+         "fails": 0,
+         "tool_util": 0.164,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 14,
+         "length": "Long",
+         "speed": "Medium",
+         "feed": "Medium",
+         "rpm": 3750,
+         "ipm": 90.0,
+         "time": 0.11,
+         "util": 0.184,
+         "fails": 0,
+         "tool_util": 0.184,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 15,
+         "length": "Long",
+         "speed": "Medium",
+         "feed": "Low",
+         "rpm": 3750,
+         "ipm": 60.0,
+         "time": 0.16,
+         "util": 0.192,
+         "fails": 0,
+         "tool_util": 0.192,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 16,
+         "length": "Long",
+         "speed": "Low",
+         "feed": "High",
+         "rpm": 2000,
+         "ipm": 120.0,
+         "time": 0.08,
+         "util": 0.136,
+         "fails": 0,
+         "tool_util": 0.136,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 17,
+         "length": "Long",
+         "speed": "Low",
+         "feed": "Medium",
+         "rpm": 2000,
+         "ipm": 90.0,
+         "time": 0.11,
+         "util": 0.108,
+         "fails": 0,
+         "tool_util": 0.108,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 18,
+         "length": "Long",
+         "speed": "Low",
+         "feed": "Low",
+         "rpm": 2000,
+         "ipm": 60.0,
+         "time": 0.16,
+         "util": 0.144,
+         "fails": 0,
+         "tool_util": 0.144,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 19,
+         "length": "Operator's choice",
+         "speed": "Operator's choice",
+         "feed": "Operator's choice",
+         "rpm": 5000,
+         "ipm": 120.0,
+         "time": 0.08,
+         "util": 0.184,
+         "fails": 0,
+         "tool_util": 0.184,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 20,
+         "length": "Operator's choice",
+         "speed": "Operator's choice",
+         "feed": "Operator's choice",
+         "rpm": 5000,
+         "ipm": 120.0,
+         "time": 0.08,
+         "util": 0.19,
+         "fails": 0,
+         "tool_util": 0.19,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        }
+       ]
+      }
+     ],
+     "setup": "Setup 1 \u00b7 Top"
+    },
+    {
+     "id": "P2",
+     "side": null,
+     "name": "Outer profile",
+     "desc": "120 \u00d7 71.16 contour",
+     "kind": "profile",
+     "size": null,
+     "count": 1,
+     "features": [],
+     "items": [
+      "DISTANCEBETWEEN5",
+      "DISTANCEBETWEEN4"
+     ],
+     "note": null,
+     "evidence": "doe",
+     "ops": [
+      {
+       "tool": "T3",
+       "strategy": [
+        {
+         "label": "Entry",
+         "value": "Helical and ramped entries",
+         "conf": "Extracted",
+         "note": "88 helical, 88 ramped, 2 plunge moves"
+        },
+        {
+         "label": "Cut direction",
+         "value": "Climb",
+         "conf": "Inferred",
+         "note": "80% of arcs G2, spindle M3"
+        },
+        {
+         "label": "Stock to leave (XY)",
+         "value": "-0.0005\" (cuts past nominal)",
+         "conf": "Extracted",
+         "note": "From the CAM header comment"
+        },
+        {
+         "label": "Cutter compensation",
+         "value": "Off (G40)",
+         "conf": "Extracted",
+         "note": "Path is computed for this exact tool diameter; it cannot be reused with another tool"
+        }
+       ],
+       "strategy_src": "Identical in all 19 complete plate programs (plate 4 is a partial rerun)",
+       "name": "1/2\" flat end mill",
+       "type": "End mill",
+       "dia": 0.5,
+       "short": 0.75,
+       "long": 1.75,
+       "op": "Contour",
+       "candidates": [
+        {
+         "plate": 1,
+         "length": "Short",
+         "speed": "High",
+         "feed": "High",
+         "rpm": 12000,
+         "ipm": 120.0,
+         "time": 1.77,
+         "util": 0.135,
+         "fails": 0,
+         "tool_util": 0.135,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 2,
+         "length": "Short",
+         "speed": "High",
+         "feed": "Medium",
+         "rpm": 12000,
+         "ipm": 90.0,
+         "time": 2.36,
+         "util": 0.12,
+         "fails": 0,
+         "tool_util": 0.12,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 3,
+         "length": "Short",
+         "speed": "High",
+         "feed": "Low",
+         "rpm": 12000,
+         "ipm": 60.0,
+         "time": 3.53,
+         "util": 0.12,
+         "fails": 0,
+         "tool_util": 0.12,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 5,
+         "length": "Short",
+         "speed": "Medium",
+         "feed": "Medium",
+         "rpm": 9000,
+         "ipm": 120.0,
+         "time": 1.77,
+         "util": 0.1,
+         "fails": 0,
+         "tool_util": 0.1,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 6,
+         "length": "Short",
+         "speed": "Medium",
+         "feed": "Low",
+         "rpm": 9000,
+         "ipm": 90.0,
+         "time": 2.36,
+         "util": 0.11,
+         "fails": 0,
+         "tool_util": 0.11,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 7,
+         "length": "Short",
+         "speed": "Low",
+         "feed": "High",
+         "rpm": 6000,
+         "ipm": 144.0,
+         "time": 1.47,
+         "util": 0.1,
+         "fails": 0,
+         "tool_util": 0.1,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 8,
+         "length": "Short",
+         "speed": "Low",
+         "feed": "Medium",
+         "rpm": 6000,
+         "ipm": 120.0,
+         "time": 1.77,
+         "util": 0.11,
+         "fails": 0,
+         "tool_util": 0.11,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 9,
+         "length": "Short",
+         "speed": "Low",
+         "feed": "Low",
+         "rpm": 6000,
+         "ipm": 90.0,
+         "time": 2.36,
+         "util": 0.1,
+         "fails": 0,
+         "tool_util": 0.1,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 10,
+         "length": "Long",
+         "speed": "High",
+         "feed": "High",
+         "rpm": 12000,
+         "ipm": 144.0,
+         "time": 1.47,
+         "util": 0.09,
+         "fails": 0,
+         "tool_util": 0.09,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 11,
+         "length": "Long",
+         "speed": "High",
+         "feed": "Medium",
+         "rpm": 12000,
+         "ipm": 110.0,
+         "time": 1.93,
+         "util": 0.125,
+         "fails": 0,
+         "tool_util": 0.125,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 12,
+         "length": "Long",
+         "speed": "High",
+         "feed": "Low",
+         "rpm": 12000,
+         "ipm": 60.0,
+         "time": 3.53,
+         "util": 0.135,
+         "fails": 0,
+         "tool_util": 0.135,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 13,
+         "length": "Long",
+         "speed": "Medium",
+         "feed": "High",
+         "rpm": 9000,
+         "ipm": 144.0,
+         "time": 1.47,
+         "util": 0.115,
+         "fails": 0,
+         "tool_util": 0.115,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 14,
+         "length": "Long",
+         "speed": "Medium",
+         "feed": "Medium",
+         "rpm": 9000,
+         "ipm": 10.0,
+         "time": 1.94,
+         "util": 0.125,
+         "fails": 0,
+         "tool_util": 0.125,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 15,
+         "length": "Long",
+         "speed": "Medium",
+         "feed": "Low",
+         "rpm": 9000,
+         "ipm": 90.0,
+         "time": 2.36,
+         "util": 0.13,
+         "fails": 0,
+         "tool_util": 0.13,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 16,
+         "length": "Long",
+         "speed": "Low",
+         "feed": "High",
+         "rpm": 6000,
+         "ipm": 144.0,
+         "time": 1.47,
+         "util": 0.115,
+         "fails": 0,
+         "tool_util": 0.115,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 17,
+         "length": "Long",
+         "speed": "Low",
+         "feed": "Medium",
+         "rpm": 6000,
+         "ipm": 110.0,
+         "time": 1.93,
+         "util": 0.085,
+         "fails": 0,
+         "tool_util": 0.085,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 18,
+         "length": "Long",
+         "speed": "Low",
+         "feed": "Low",
+         "rpm": 6000,
+         "ipm": 80.0,
+         "time": 2.65,
+         "util": 0.11,
+         "fails": 0,
+         "tool_util": 0.11,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 19,
+         "length": "Operator's choice",
+         "speed": "Operator's choice",
+         "feed": "Operator's choice",
+         "rpm": 12000,
+         "ipm": 144.0,
+         "time": 1.47,
+         "util": 0.085,
+         "fails": 0,
+         "tool_util": 0.085,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 20,
+         "length": "Operator's choice",
+         "speed": "Operator's choice",
+         "feed": "Operator's choice",
+         "rpm": 12000,
+         "ipm": 144.0,
+         "time": 1.47,
+         "util": 0.095,
+         "fails": 0,
+         "tool_util": 0.095,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        }
+       ]
+      }
+     ],
+     "setup": "Setup 1 \u00b7 Top"
+    },
+    {
+     "id": "P3",
+     "side": null,
+     "name": "Countersunk corner holes",
+     "desc": "4 \u00d7 \u00d84.5, 90\u00b0 countersink",
+     "kind": "csink",
+     "size": 4.5,
+     "count": 4,
+     "features": [
+      "CYLINDER1",
+      "CYLINDER2",
+      "CYLINDER-137",
+      "CYLINDER-140"
+     ],
+     "items": [
+      "DIAMETER4",
+      "POSITION1",
+      "DS002",
+      "DS003"
+     ],
+     "note": "PERPENDICULARITY1 is stored with a tolerance of \u22120.13 in the QIF; it is left out of the evidence.",
+     "evidence": "doe",
+     "ops": [
+      {
+       "tool": "T5",
+       "strategy": [
+        {
+         "label": "Entry",
+         "value": "Helical entry",
+         "conf": "Extracted",
+         "note": "1455 helical, 288 ramped, 32 plunge moves"
+        },
+        {
+         "label": "Cut direction",
+         "value": "Climb",
+         "conf": "Extracted",
+         "note": "93% of arcs G3, spindle M3"
+        },
+        {
+         "label": "Stock to leave (XY)",
+         "value": "-0.0005\" (cuts past nominal)",
+         "conf": "Extracted",
+         "note": "From the CAM header comment"
+        },
+        {
+         "label": "Cutter compensation",
+         "value": "Off (G40)",
+         "conf": "Extracted",
+         "note": "Path is computed for this exact tool diameter; it cannot be reused with another tool"
+        }
+       ],
+       "strategy_src": "Identical in all 19 complete plate programs (plate 4 is a partial rerun)",
+       "name": "1/8\" flat end mill",
+       "type": "End mill",
+       "dia": 0.125,
+       "short": 0.375,
+       "long": 1.375,
+       "op": "Circular interpolate",
+       "candidates": [
+        {
+         "plate": 1,
+         "length": "Short",
+         "speed": "High",
+         "feed": "High",
+         "rpm": 12000,
+         "ipm": 36.0,
+         "time": 1.42,
+         "util": 0.143,
+         "fails": 0,
+         "tool_util": 0.173,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 2,
+         "length": "Short",
+         "speed": "High",
+         "feed": "Medium",
+         "rpm": 12000,
+         "ipm": 27.0,
+         "time": 1.9,
+         "util": 0.144,
+         "fails": 0,
+         "tool_util": 0.228,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 3,
+         "length": "Short",
+         "speed": "High",
+         "feed": "Low",
+         "rpm": 12000,
+         "ipm": 20.0,
+         "time": 2.56,
+         "util": 0.149,
+         "fails": 0,
+         "tool_util": 0.224,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 5,
+         "length": "Short",
+         "speed": "Medium",
+         "feed": "Medium",
+         "rpm": 9000,
+         "ipm": 27.0,
+         "time": 1.9,
+         "util": 0.084,
+         "fails": 0,
+         "tool_util": 0.138,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 6,
+         "length": "Short",
+         "speed": "Medium",
+         "feed": "Low",
+         "rpm": 9000,
+         "ipm": 21.0,
+         "time": 2.44,
+         "util": 0.084,
+         "fails": 0,
+         "tool_util": 0.276,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 7,
+         "length": "Short",
+         "speed": "Low",
+         "feed": "High",
+         "rpm": 6000,
+         "ipm": 36.0,
+         "time": 1.42,
+         "util": 0.115,
+         "fails": 0,
+         "tool_util": 0.303,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 8,
+         "length": "Short",
+         "speed": "Low",
+         "feed": "Medium",
+         "rpm": 6000,
+         "ipm": 27.0,
+         "time": 1.9,
+         "util": 0.107,
+         "fails": 0,
+         "tool_util": 0.169,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 9,
+         "length": "Short",
+         "speed": "Low",
+         "feed": "Low",
+         "rpm": 6000,
+         "ipm": 21.0,
+         "time": 2.44,
+         "util": 0.104,
+         "fails": 0,
+         "tool_util": 0.224,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 10,
+         "length": "Long",
+         "speed": "High",
+         "feed": "High",
+         "rpm": 12000,
+         "ipm": 36.0,
+         "time": 1.42,
+         "util": 0.122,
+         "fails": 0,
+         "tool_util": 0.642,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 11,
+         "length": "Long",
+         "speed": "High",
+         "feed": "Medium",
+         "rpm": 12000,
+         "ipm": 27.0,
+         "time": 1.9,
+         "util": 0.04,
+         "fails": 0,
+         "tool_util": 0.673,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 12,
+         "length": "Long",
+         "speed": "High",
+         "feed": "Low",
+         "rpm": 12000,
+         "ipm": 20.0,
+         "time": 2.56,
+         "util": 0.152,
+         "fails": 0,
+         "tool_util": 0.39,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 13,
+         "length": "Long",
+         "speed": "Medium",
+         "feed": "High",
+         "rpm": 9000,
+         "ipm": 36.0,
+         "time": 1.42,
+         "util": 0.147,
+         "fails": 0,
+         "tool_util": 1.445,
+         "tool_fails": 3,
+         "tool_fail_regions": [
+          "\u00d84 holes"
+         ]
+        },
+        {
+         "plate": 14,
+         "length": "Long",
+         "speed": "Medium",
+         "feed": "Medium",
+         "rpm": 9000,
+         "ipm": 27.0,
+         "time": 1.9,
+         "util": 0.166,
+         "fails": 0,
+         "tool_util": 1.469,
+         "tool_fails": 3,
+         "tool_fail_regions": [
+          "\u00d84 holes"
+         ]
+        },
+        {
+         "plate": 15,
+         "length": "Long",
+         "speed": "Medium",
+         "feed": "Low",
+         "rpm": 9000,
+         "ipm": 21.0,
+         "time": 2.44,
+         "util": 0.138,
+         "fails": 0,
+         "tool_util": 1.244,
+         "tool_fails": 1,
+         "tool_fail_regions": [
+          "\u00d84 holes"
+         ]
+        },
+        {
+         "plate": 16,
+         "length": "Long",
+         "speed": "Low",
+         "feed": "High",
+         "rpm": 6000,
+         "ipm": 36.0,
+         "time": 1.42,
+         "util": 0.072,
+         "fails": 0,
+         "tool_util": 1.941,
+         "tool_fails": 8,
+         "tool_fail_regions": [
+          "\u00d84 holes"
+         ]
+        },
+        {
+         "plate": 17,
+         "length": "Long",
+         "speed": "Low",
+         "feed": "Medium",
+         "rpm": 6000,
+         "ipm": 27.0,
+         "time": 1.9,
+         "util": 0.069,
+         "fails": 0,
+         "tool_util": 1.945,
+         "tool_fails": 8,
+         "tool_fail_regions": [
+          "\u00d84 holes"
+         ]
+        },
+        {
+         "plate": 18,
+         "length": "Long",
+         "speed": "Low",
+         "feed": "Low",
+         "rpm": 6000,
+         "ipm": 21.0,
+         "time": 2.44,
+         "util": 0.114,
+         "fails": 0,
+         "tool_util": 1.579,
+         "tool_fails": 8,
+         "tool_fail_regions": [
+          "\u00d84 holes"
+         ]
+        },
+        {
+         "plate": 19,
+         "length": "Operator's choice",
+         "speed": "Operator's choice",
+         "feed": "Operator's choice",
+         "rpm": 12000,
+         "ipm": 36.0,
+         "time": 1.42,
+         "util": 0.057,
+         "fails": 0,
+         "tool_util": 0.177,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 20,
+         "length": "Operator's choice",
+         "speed": "Operator's choice",
+         "feed": "Operator's choice",
+         "rpm": 12000,
+         "ipm": 36.0,
+         "time": 1.42,
+         "util": 0.082,
+         "fails": 0,
+         "tool_util": 0.232,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        }
+       ]
+      },
+      {
+       "tool": "T7",
+       "strategy": [
+        {
+         "label": "Cycle",
+         "value": "Drill cycle (G81), no peck",
+         "conf": "Extracted",
+         "note": null
+        }
+       ],
+       "strategy_src": "Identical in all 19 complete plate programs (plate 4 is a partial rerun)",
+       "name": "1/2\" countersink (90\u00b0 spot drill)",
+       "type": "Countersink",
+       "dia": 0.5,
+       "short": 1.0,
+       "long": 2.0,
+       "op": "Countersink",
+       "candidates": [
+        {
+         "plate": 1,
+         "length": "Short",
+         "speed": "High",
+         "feed": "High",
+         "rpm": 1000,
+         "ipm": 2.0,
+         "time": 0.6,
+         "util": 0.143,
+         "fails": 0,
+         "tool_util": 0.143,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 2,
+         "length": "Short",
+         "speed": "High",
+         "feed": "Medium",
+         "rpm": 1000,
+         "ipm": 1.75,
+         "time": 0.69,
+         "util": 0.144,
+         "fails": 0,
+         "tool_util": 0.144,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 3,
+         "length": "Short",
+         "speed": "High",
+         "feed": "Low",
+         "rpm": 1000,
+         "ipm": 1.0,
+         "time": 1.2,
+         "util": 0.149,
+         "fails": 0,
+         "tool_util": 0.149,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 5,
+         "length": "Short",
+         "speed": "Medium",
+         "feed": "Medium",
+         "rpm": 750,
+         "ipm": 1.75,
+         "time": 0.69,
+         "util": 0.084,
+         "fails": 0,
+         "tool_util": 0.084,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 6,
+         "length": "Short",
+         "speed": "Medium",
+         "feed": "Low",
+         "rpm": 750,
+         "ipm": 1.0,
+         "time": 1.2,
+         "util": 0.084,
+         "fails": 0,
+         "tool_util": 0.084,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 7,
+         "length": "Short",
+         "speed": "Low",
+         "feed": "High",
+         "rpm": 500,
+         "ipm": 2.0,
+         "time": 0.6,
+         "util": 0.115,
+         "fails": 0,
+         "tool_util": 0.115,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 8,
+         "length": "Short",
+         "speed": "Low",
+         "feed": "Medium",
+         "rpm": 500,
+         "ipm": 1.5,
+         "time": 0.8,
+         "util": 0.107,
+         "fails": 0,
+         "tool_util": 0.107,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 9,
+         "length": "Short",
+         "speed": "Low",
+         "feed": "Low",
+         "rpm": 500,
+         "ipm": 1.0,
+         "time": 1.2,
+         "util": 0.104,
+         "fails": 0,
+         "tool_util": 0.104,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 10,
+         "length": "Long",
+         "speed": "High",
+         "feed": "High",
+         "rpm": 1000,
+         "ipm": 2.0,
+         "time": 0.6,
+         "util": 0.122,
+         "fails": 0,
+         "tool_util": 0.122,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 11,
+         "length": "Long",
+         "speed": "High",
+         "feed": "Medium",
+         "rpm": 1000,
+         "ipm": 1.5,
+         "time": 0.8,
+         "util": 0.04,
+         "fails": 0,
+         "tool_util": 0.04,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 12,
+         "length": "Long",
+         "speed": "High",
+         "feed": "Low",
+         "rpm": 1000,
+         "ipm": 1.0,
+         "time": 1.2,
+         "util": 0.152,
+         "fails": 0,
+         "tool_util": 0.152,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 13,
+         "length": "Long",
+         "speed": "Medium",
+         "feed": "High",
+         "rpm": 750,
+         "ipm": 2.0,
+         "time": 0.6,
+         "util": 0.147,
+         "fails": 0,
+         "tool_util": 0.147,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 14,
+         "length": "Long",
+         "speed": "Medium",
+         "feed": "Medium",
+         "rpm": 750,
+         "ipm": 1.5,
+         "time": 0.8,
+         "util": 0.166,
+         "fails": 0,
+         "tool_util": 0.166,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 15,
+         "length": "Long",
+         "speed": "Medium",
+         "feed": "Low",
+         "rpm": 750,
+         "ipm": 1.0,
+         "time": 1.2,
+         "util": 0.138,
+         "fails": 0,
+         "tool_util": 0.138,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 16,
+         "length": "Long",
+         "speed": "Low",
+         "feed": "High",
+         "rpm": 500,
+         "ipm": 2.0,
+         "time": 0.6,
+         "util": 0.072,
+         "fails": 0,
+         "tool_util": 0.072,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 17,
+         "length": "Long",
+         "speed": "Low",
+         "feed": "Medium",
+         "rpm": 500,
+         "ipm": 1.5,
+         "time": 0.8,
+         "util": 0.069,
+         "fails": 0,
+         "tool_util": 0.069,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 18,
+         "length": "Long",
+         "speed": "Low",
+         "feed": "Low",
+         "rpm": 500,
+         "ipm": 1.0,
+         "time": 1.2,
+         "util": 0.114,
+         "fails": 0,
+         "tool_util": 0.114,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 19,
+         "length": "Operator's choice",
+         "speed": "Operator's choice",
+         "feed": "Operator's choice",
+         "rpm": 1000,
+         "ipm": 2.0,
+         "time": 0.6,
+         "util": 0.057,
+         "fails": 0,
+         "tool_util": 0.057,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 20,
+         "length": "Operator's choice",
+         "speed": "Operator's choice",
+         "feed": "Operator's choice",
+         "rpm": 1000,
+         "ipm": 2.0,
+         "time": 0.6,
+         "util": 0.082,
+         "fails": 0,
+         "tool_util": 0.082,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        }
+       ]
+      }
+     ],
+     "setup": "Setup 1 \u00b7 Top"
+    },
+    {
+     "id": "P4",
+     "side": null,
+     "name": "\u00d84 holes",
+     "desc": "8 \u00d7 \u00d84, three rows",
+     "kind": "hole_m",
+     "size": 4.0,
+     "count": 8,
+     "features": [
+      "SIMPLE_HOLE2",
+      "SIMPLE_HOLE3",
+      "SIMPLE_HOLE4",
+      "SIMPLE_HOLE5",
+      "SIMPLE_HOLE6",
+      "SIMPLE_HOLE7",
+      "SIMPLE_HOLE8",
+      "SIMPLE_HOLE9"
+     ],
+     "items": [
+      "DIAMETER5",
+      "DIAMETER6"
+     ],
+     "note": null,
+     "evidence": "doe",
+     "ops": [
+      {
+       "tool": "T5",
+       "strategy": [
+        {
+         "label": "Entry",
+         "value": "Helical entry",
+         "conf": "Extracted",
+         "note": "1455 helical, 288 ramped, 32 plunge moves"
+        },
+        {
+         "label": "Cut direction",
+         "value": "Climb",
+         "conf": "Extracted",
+         "note": "93% of arcs G3, spindle M3"
+        },
+        {
+         "label": "Stock to leave (XY)",
+         "value": "-0.0005\" (cuts past nominal)",
+         "conf": "Extracted",
+         "note": "From the CAM header comment"
+        },
+        {
+         "label": "Cutter compensation",
+         "value": "Off (G40)",
+         "conf": "Extracted",
+         "note": "Path is computed for this exact tool diameter; it cannot be reused with another tool"
+        }
+       ],
+       "strategy_src": "Identical in all 19 complete plate programs (plate 4 is a partial rerun)",
+       "name": "1/8\" flat end mill",
+       "type": "End mill",
+       "dia": 0.125,
+       "short": 0.375,
+       "long": 1.375,
+       "op": "Circular interpolate",
+       "candidates": [
+        {
+         "plate": 1,
+         "length": "Short",
+         "speed": "High",
+         "feed": "High",
+         "rpm": 12000,
+         "ipm": 36.0,
+         "time": 2.85,
+         "util": 0.094,
+         "fails": 0,
+         "tool_util": 0.173,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 2,
+         "length": "Short",
+         "speed": "High",
+         "feed": "Medium",
+         "rpm": 12000,
+         "ipm": 27.0,
+         "time": 3.79,
+         "util": 0.087,
+         "fails": 0,
+         "tool_util": 0.228,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 3,
+         "length": "Short",
+         "speed": "High",
+         "feed": "Low",
+         "rpm": 12000,
+         "ipm": 20.0,
+         "time": 5.12,
+         "util": 0.075,
+         "fails": 0,
+         "tool_util": 0.224,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 5,
+         "length": "Short",
+         "speed": "Medium",
+         "feed": "Medium",
+         "rpm": 9000,
+         "ipm": 27.0,
+         "time": 3.79,
+         "util": 0.087,
+         "fails": 0,
+         "tool_util": 0.138,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 6,
+         "length": "Short",
+         "speed": "Medium",
+         "feed": "Low",
+         "rpm": 9000,
+         "ipm": 21.0,
+         "time": 4.88,
+         "util": 0.079,
+         "fails": 0,
+         "tool_util": 0.276,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 7,
+         "length": "Short",
+         "speed": "Low",
+         "feed": "High",
+         "rpm": 6000,
+         "ipm": 36.0,
+         "time": 2.85,
+         "util": 0.102,
+         "fails": 0,
+         "tool_util": 0.303,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 8,
+         "length": "Short",
+         "speed": "Low",
+         "feed": "Medium",
+         "rpm": 6000,
+         "ipm": 27.0,
+         "time": 3.79,
+         "util": 0.098,
+         "fails": 0,
+         "tool_util": 0.169,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 9,
+         "length": "Short",
+         "speed": "Low",
+         "feed": "Low",
+         "rpm": 6000,
+         "ipm": 21.0,
+         "time": 4.88,
+         "util": 0.079,
+         "fails": 0,
+         "tool_util": 0.224,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 10,
+         "length": "Long",
+         "speed": "High",
+         "feed": "High",
+         "rpm": 12000,
+         "ipm": 36.0,
+         "time": 2.85,
+         "util": 0.642,
+         "fails": 0,
+         "tool_util": 0.642,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 11,
+         "length": "Long",
+         "speed": "High",
+         "feed": "Medium",
+         "rpm": 12000,
+         "ipm": 27.0,
+         "time": 3.79,
+         "util": 0.673,
+         "fails": 0,
+         "tool_util": 0.673,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 12,
+         "length": "Long",
+         "speed": "High",
+         "feed": "Low",
+         "rpm": 12000,
+         "ipm": 20.0,
+         "time": 5.12,
+         "util": 0.366,
+         "fails": 0,
+         "tool_util": 0.39,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 13,
+         "length": "Long",
+         "speed": "Medium",
+         "feed": "High",
+         "rpm": 9000,
+         "ipm": 36.0,
+         "time": 2.85,
+         "util": 1.445,
+         "fails": 3,
+         "tool_util": 1.445,
+         "tool_fails": 3,
+         "tool_fail_regions": [
+          "\u00d84 holes"
+         ]
+        },
+        {
+         "plate": 14,
+         "length": "Long",
+         "speed": "Medium",
+         "feed": "Medium",
+         "rpm": 9000,
+         "ipm": 27.0,
+         "time": 3.79,
+         "util": 1.469,
+         "fails": 3,
+         "tool_util": 1.469,
+         "tool_fails": 3,
+         "tool_fail_regions": [
+          "\u00d84 holes"
+         ]
+        },
+        {
+         "plate": 15,
+         "length": "Long",
+         "speed": "Medium",
+         "feed": "Low",
+         "rpm": 9000,
+         "ipm": 21.0,
+         "time": 4.88,
+         "util": 1.244,
+         "fails": 1,
+         "tool_util": 1.244,
+         "tool_fails": 1,
+         "tool_fail_regions": [
+          "\u00d84 holes"
+         ]
+        },
+        {
+         "plate": 16,
+         "length": "Long",
+         "speed": "Low",
+         "feed": "High",
+         "rpm": 6000,
+         "ipm": 36.0,
+         "time": 2.85,
+         "util": 1.941,
+         "fails": 8,
+         "tool_util": 1.941,
+         "tool_fails": 8,
+         "tool_fail_regions": [
+          "\u00d84 holes"
+         ]
+        },
+        {
+         "plate": 17,
+         "length": "Long",
+         "speed": "Low",
+         "feed": "Medium",
+         "rpm": 6000,
+         "ipm": 27.0,
+         "time": 3.79,
+         "util": 1.945,
+         "fails": 8,
+         "tool_util": 1.945,
+         "tool_fails": 8,
+         "tool_fail_regions": [
+          "\u00d84 holes"
+         ]
+        },
+        {
+         "plate": 18,
+         "length": "Long",
+         "speed": "Low",
+         "feed": "Low",
+         "rpm": 6000,
+         "ipm": 21.0,
+         "time": 4.88,
+         "util": 1.579,
+         "fails": 8,
+         "tool_util": 1.579,
+         "tool_fails": 8,
+         "tool_fail_regions": [
+          "\u00d84 holes"
+         ]
+        },
+        {
+         "plate": 19,
+         "length": "Operator's choice",
+         "speed": "Operator's choice",
+         "feed": "Operator's choice",
+         "rpm": 12000,
+         "ipm": 36.0,
+         "time": 2.85,
+         "util": 0.055,
+         "fails": 0,
+         "tool_util": 0.177,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 20,
+         "length": "Operator's choice",
+         "speed": "Operator's choice",
+         "feed": "Operator's choice",
+         "rpm": 12000,
+         "ipm": 36.0,
+         "time": 2.85,
+         "util": 0.051,
+         "fails": 0,
+         "tool_util": 0.232,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        }
+       ]
+      }
+     ],
+     "setup": "Setup 1 \u00b7 Top"
+    },
+    {
+     "id": "P5",
+     "side": null,
+     "name": "\u00d83 holes",
+     "desc": "3 \u00d7 \u00d83, triangle",
+     "kind": "hole_s",
+     "size": 3.0,
+     "count": 3,
+     "features": [
+      "SIMPLE_HOLE10",
+      "SIMPLE_HOLE11",
+      "SIMPLE_HOLE12"
+     ],
+     "items": [
+      "DIAMETER7"
+     ],
+     "note": null,
+     "evidence": "doe",
+     "ops": [
+      {
+       "tool": "T1",
+       "strategy": [
+        {
+         "label": "Entry",
+         "value": "Helical entry",
+         "conf": "Extracted",
+         "note": "264 helical, 0 ramped, 6 plunge moves"
+        },
+        {
+         "label": "Cut direction",
+         "value": "Climb",
+         "conf": "Extracted",
+         "note": "100% of arcs G3, spindle M3"
+        },
+        {
+         "label": "Stock to leave (XY)",
+         "value": "-0.0005\" (cuts past nominal)",
+         "conf": "Extracted",
+         "note": "From the CAM header comment"
+        },
+        {
+         "label": "Cutter compensation",
+         "value": "Off (G40)",
+         "conf": "Extracted",
+         "note": "Path is computed for this exact tool diameter; it cannot be reused with another tool"
+        }
+       ],
+       "strategy_src": "Identical in all 19 complete plate programs (plate 4 is a partial rerun)",
+       "name": ".093\" flat end mill",
+       "type": "End mill",
+       "dia": 0.093,
+       "short": 0.375,
+       "long": 1.375,
+       "op": "Circular interpolate",
+       "candidates": [
+        {
+         "plate": 1,
+         "length": "Short",
+         "speed": "High",
+         "feed": "High",
+         "rpm": 12000,
+         "ipm": 28.0,
+         "time": 0.23,
+         "util": 0.067,
+         "fails": 0,
+         "tool_util": 0.067,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 2,
+         "length": "Short",
+         "speed": "High",
+         "feed": "Medium",
+         "rpm": 12000,
+         "ipm": 21.0,
+         "time": 0.31,
+         "util": 0.079,
+         "fails": 0,
+         "tool_util": 0.079,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 3,
+         "length": "Short",
+         "speed": "High",
+         "feed": "Low",
+         "rpm": 12000,
+         "ipm": 16.0,
+         "time": 0.41,
+         "util": 0.091,
+         "fails": 0,
+         "tool_util": 0.091,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 5,
+         "length": "Short",
+         "speed": "Medium",
+         "feed": "Medium",
+         "rpm": 9000,
+         "ipm": 27.0,
+         "time": 0.24,
+         "util": 0.071,
+         "fails": 0,
+         "tool_util": 0.071,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 6,
+         "length": "Short",
+         "speed": "Medium",
+         "feed": "Low",
+         "rpm": 9000,
+         "ipm": 21.0,
+         "time": 0.31,
+         "util": 0.083,
+         "fails": 0,
+         "tool_util": 0.083,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 7,
+         "length": "Short",
+         "speed": "Low",
+         "feed": "High",
+         "rpm": 6000,
+         "ipm": 36.0,
+         "time": 0.18,
+         "util": 0.071,
+         "fails": 0,
+         "tool_util": 0.071,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 8,
+         "length": "Short",
+         "speed": "Low",
+         "feed": "Medium",
+         "rpm": 6000,
+         "ipm": 27.0,
+         "time": 0.24,
+         "util": 0.067,
+         "fails": 0,
+         "tool_util": 0.067,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 9,
+         "length": "Short",
+         "speed": "Low",
+         "feed": "Low",
+         "rpm": 6000,
+         "ipm": 21.0,
+         "time": 0.31,
+         "util": 0.071,
+         "fails": 0,
+         "tool_util": 0.071,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 10,
+         "length": "Long",
+         "speed": "High",
+         "feed": "High",
+         "rpm": 12000,
+         "ipm": 36.0,
+         "time": 0.18,
+         "util": 0.15,
+         "fails": 0,
+         "tool_util": 0.15,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 11,
+         "length": "Long",
+         "speed": "High",
+         "feed": "Medium",
+         "rpm": 12000,
+         "ipm": 21.0,
+         "time": 0.31,
+         "util": 0.157,
+         "fails": 0,
+         "tool_util": 0.157,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 12,
+         "length": "Long",
+         "speed": "High",
+         "feed": "Low",
+         "rpm": 12000,
+         "ipm": 20.0,
+         "time": 0.33,
+         "util": 0.169,
+         "fails": 0,
+         "tool_util": 0.169,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 13,
+         "length": "Long",
+         "speed": "Medium",
+         "feed": "High",
+         "rpm": 9000,
+         "ipm": 36.0,
+         "time": 0.18,
+         "util": 0.114,
+         "fails": 0,
+         "tool_util": 0.114,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 14,
+         "length": "Long",
+         "speed": "Medium",
+         "feed": "Medium",
+         "rpm": 9000,
+         "ipm": 27.0,
+         "time": 0.24,
+         "util": 0.11,
+         "fails": 0,
+         "tool_util": 0.11,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 15,
+         "length": "Long",
+         "speed": "Medium",
+         "feed": "Low",
+         "rpm": 9000,
+         "ipm": 21.0,
+         "time": 0.31,
+         "util": 0.13,
+         "fails": 0,
+         "tool_util": 0.13,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 16,
+         "length": "Long",
+         "speed": "Low",
+         "feed": "High",
+         "rpm": 6000,
+         "ipm": 36.0,
+         "time": 0.18,
+         "util": 0.035,
+         "fails": 0,
+         "tool_util": 0.035,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 17,
+         "length": "Long",
+         "speed": "Low",
+         "feed": "Medium",
+         "rpm": 6000,
+         "ipm": 27.0,
+         "time": 0.24,
+         "util": 0.043,
+         "fails": 0,
+         "tool_util": 0.043,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 18,
+         "length": "Long",
+         "speed": "Low",
+         "feed": "Low",
+         "rpm": 6000,
+         "ipm": 21.0,
+         "time": 0.31,
+         "util": 0.079,
+         "fails": 0,
+         "tool_util": 0.079,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 19,
+         "length": "Operator's choice",
+         "speed": "Operator's choice",
+         "feed": "Operator's choice",
+         "rpm": 12000,
+         "ipm": 28.0,
+         "time": 0.23,
+         "util": 0.067,
+         "fails": 0,
+         "tool_util": 0.067,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 20,
+         "length": "Operator's choice",
+         "speed": "Operator's choice",
+         "feed": "Operator's choice",
+         "rpm": 12000,
+         "ipm": 28.0,
+         "time": 0.23,
+         "util": 0.067,
+         "fails": 0,
+         "tool_util": 0.067,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        }
+       ]
+      }
+     ],
+     "setup": "Setup 1 \u00b7 Top"
+    },
+    {
+     "id": "P6",
+     "side": null,
+     "name": "\u00d810 holes",
+     "desc": "2 \u00d7 \u00d810",
+     "kind": "hole_l",
+     "size": 10.0,
+     "count": 2,
+     "features": [
+      "SIMPLE_HOLE13",
+      "SIMPLE_HOLE14"
+     ],
+     "items": [
+      "DIAMETER8"
+     ],
+     "note": null,
+     "evidence": "doe",
+     "ops": [
+      {
+       "tool": "T4",
+       "strategy": [
+        {
+         "label": "Entry",
+         "value": "Helical entry",
+         "conf": "Extracted",
+         "note": "151 helical, 0 ramped, 3 plunge moves"
+        },
+        {
+         "label": "Cut direction",
+         "value": "Conventional",
+         "conf": "Inferred",
+         "note": "69% of arcs G2, spindle M3"
+        },
+        {
+         "label": "Stock to leave (XY)",
+         "value": "-0.0005\" (cuts past nominal)",
+         "conf": "Extracted",
+         "note": "From the CAM header comment"
+        },
+        {
+         "label": "Cutter compensation",
+         "value": "Off (G40)",
+         "conf": "Extracted",
+         "note": "Path is computed for this exact tool diameter; it cannot be reused with another tool"
+        }
+       ],
+       "strategy_src": "Identical in all 19 complete plate programs (plate 4 is a partial rerun)",
+       "name": "1/4\" flat end mill",
+       "type": "End mill",
+       "dia": 0.25,
+       "short": 0.5,
+       "long": 1.5,
+       "op": "Circular interpolate",
+       "candidates": [
+        {
+         "plate": 1,
+         "length": "Short",
+         "speed": "High",
+         "feed": "High",
+         "rpm": 12000,
+         "ipm": 140.0,
+         "time": 0.25,
+         "util": 0.102,
+         "fails": 0,
+         "tool_util": 0.102,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 2,
+         "length": "Short",
+         "speed": "High",
+         "feed": "Medium",
+         "rpm": 12000,
+         "ipm": 110.0,
+         "time": 0.32,
+         "util": 0.098,
+         "fails": 0,
+         "tool_util": 0.098,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 3,
+         "length": "Short",
+         "speed": "High",
+         "feed": "Low",
+         "rpm": 12000,
+         "ipm": 80.0,
+         "time": 0.44,
+         "util": 0.102,
+         "fails": 0,
+         "tool_util": 0.102,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 5,
+         "length": "Short",
+         "speed": "Medium",
+         "feed": "Medium",
+         "rpm": 9000,
+         "ipm": 52.0,
+         "time": 0.67,
+         "util": 0.091,
+         "fails": 0,
+         "tool_util": 0.091,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 6,
+         "length": "Short",
+         "speed": "Medium",
+         "feed": "Low",
+         "rpm": 9000,
+         "ipm": 36.0,
+         "time": 0.98,
+         "util": 0.122,
+         "fails": 0,
+         "tool_util": 0.122,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 7,
+         "length": "Short",
+         "speed": "Low",
+         "feed": "High",
+         "rpm": 6000,
+         "ipm": 72.0,
+         "time": 0.49,
+         "util": 0.087,
+         "fails": 0,
+         "tool_util": 0.087,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 8,
+         "length": "Short",
+         "speed": "Low",
+         "feed": "Medium",
+         "rpm": 6000,
+         "ipm": 54.0,
+         "time": 0.65,
+         "util": 0.091,
+         "fails": 0,
+         "tool_util": 0.091,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 9,
+         "length": "Short",
+         "speed": "Low",
+         "feed": "Low",
+         "rpm": 6000,
+         "ipm": 36.0,
+         "time": 0.98,
+         "util": 0.106,
+         "fails": 0,
+         "tool_util": 0.106,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 10,
+         "length": "Long",
+         "speed": "High",
+         "feed": "High",
+         "rpm": 12000,
+         "ipm": 140.0,
+         "time": 0.25,
+         "util": 0.157,
+         "fails": 0,
+         "tool_util": 0.157,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 11,
+         "length": "Long",
+         "speed": "High",
+         "feed": "Medium",
+         "rpm": 12000,
+         "ipm": 110.0,
+         "time": 0.32,
+         "util": 0.126,
+         "fails": 0,
+         "tool_util": 0.126,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 12,
+         "length": "Long",
+         "speed": "High",
+         "feed": "Low",
+         "rpm": 12000,
+         "ipm": 80.0,
+         "time": 0.44,
+         "util": 0.134,
+         "fails": 0,
+         "tool_util": 0.134,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 13,
+         "length": "Long",
+         "speed": "Medium",
+         "feed": "High",
+         "rpm": 9000,
+         "ipm": 72.0,
+         "time": 0.49,
+         "util": 0.114,
+         "fails": 0,
+         "tool_util": 0.114,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 14,
+         "length": "Long",
+         "speed": "Medium",
+         "feed": "Medium",
+         "rpm": 9000,
+         "ipm": 52.0,
+         "time": 0.67,
+         "util": 0.114,
+         "fails": 0,
+         "tool_util": 0.114,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 15,
+         "length": "Long",
+         "speed": "Medium",
+         "feed": "Low",
+         "rpm": 9000,
+         "ipm": 36.0,
+         "time": 0.98,
+         "util": 0.138,
+         "fails": 0,
+         "tool_util": 0.138,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 16,
+         "length": "Long",
+         "speed": "Low",
+         "feed": "High",
+         "rpm": 6000,
+         "ipm": 72.0,
+         "time": 0.49,
+         "util": 0.15,
+         "fails": 0,
+         "tool_util": 0.15,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 17,
+         "length": "Long",
+         "speed": "Low",
+         "feed": "Medium",
+         "rpm": 6000,
+         "ipm": 54.0,
+         "time": 0.65,
+         "util": 0.122,
+         "fails": 0,
+         "tool_util": 0.122,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 18,
+         "length": "Long",
+         "speed": "Low",
+         "feed": "Low",
+         "rpm": 6000,
+         "ipm": 36.0,
+         "time": 0.98,
+         "util": 0.13,
+         "fails": 0,
+         "tool_util": 0.13,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 19,
+         "length": "Operator's choice",
+         "speed": "Operator's choice",
+         "feed": "Operator's choice",
+         "rpm": 12000,
+         "ipm": 140.0,
+         "time": 0.25,
+         "util": 0.035,
+         "fails": 0,
+         "tool_util": 0.035,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 20,
+         "length": "Operator's choice",
+         "speed": "Operator's choice",
+         "feed": "Operator's choice",
+         "rpm": 12000,
+         "ipm": 140.0,
+         "time": 0.25,
+         "util": 0.043,
+         "fails": 0,
+         "tool_util": 0.043,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        }
+       ]
+      }
+     ],
+     "setup": "Setup 1 \u00b7 Top"
+    },
+    {
+     "id": "P7",
+     "side": null,
+     "name": "Slots",
+     "desc": "2 \u00d7 4 \u00d7 17.5, 1 \u00d7 5 \u00d7 30",
+     "kind": "slot",
+     "size": 4.0,
+     "count": 3,
+     "features": [
+      "SLOT1",
+      "SLOT2",
+      "SLOT3"
+     ],
+     "items": [
+      "LENGTH1",
+      "LENGTH2",
+      "WIDTH1",
+      "WIDTH2"
+     ],
+     "note": null,
+     "evidence": "doe",
+     "ops": [
+      {
+       "tool": "T5",
+       "strategy": [
+        {
+         "label": "Entry",
+         "value": "Helical entry",
+         "conf": "Extracted",
+         "note": "1455 helical, 288 ramped, 32 plunge moves"
+        },
+        {
+         "label": "Cut direction",
+         "value": "Climb",
+         "conf": "Extracted",
+         "note": "93% of arcs G3, spindle M3"
+        },
+        {
+         "label": "Stock to leave (XY)",
+         "value": "-0.0005\" (cuts past nominal)",
+         "conf": "Extracted",
+         "note": "From the CAM header comment"
+        },
+        {
+         "label": "Cutter compensation",
+         "value": "Off (G40)",
+         "conf": "Extracted",
+         "note": "Path is computed for this exact tool diameter; it cannot be reused with another tool"
+        }
+       ],
+       "strategy_src": "Identical in all 19 complete plate programs (plate 4 is a partial rerun)",
+       "name": "1/8\" flat end mill",
+       "type": "End mill",
+       "dia": 0.125,
+       "short": 0.375,
+       "long": 1.375,
+       "op": "Slot mill",
+       "candidates": [
+        {
+         "plate": 1,
+         "length": "Short",
+         "speed": "High",
+         "feed": "High",
+         "rpm": 12000,
+         "ipm": 36.0,
+         "time": 1.07,
+         "util": 0.173,
+         "fails": 0,
+         "tool_util": 0.173,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 2,
+         "length": "Short",
+         "speed": "High",
+         "feed": "Medium",
+         "rpm": 12000,
+         "ipm": 27.0,
+         "time": 1.42,
+         "util": 0.228,
+         "fails": 0,
+         "tool_util": 0.228,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 3,
+         "length": "Short",
+         "speed": "High",
+         "feed": "Low",
+         "rpm": 12000,
+         "ipm": 20.0,
+         "time": 1.92,
+         "util": 0.224,
+         "fails": 0,
+         "tool_util": 0.224,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 5,
+         "length": "Short",
+         "speed": "Medium",
+         "feed": "Medium",
+         "rpm": 9000,
+         "ipm": 27.0,
+         "time": 1.42,
+         "util": 0.138,
+         "fails": 0,
+         "tool_util": 0.138,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 6,
+         "length": "Short",
+         "speed": "Medium",
+         "feed": "Low",
+         "rpm": 9000,
+         "ipm": 21.0,
+         "time": 1.83,
+         "util": 0.276,
+         "fails": 0,
+         "tool_util": 0.276,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 7,
+         "length": "Short",
+         "speed": "Low",
+         "feed": "High",
+         "rpm": 6000,
+         "ipm": 36.0,
+         "time": 1.07,
+         "util": 0.303,
+         "fails": 0,
+         "tool_util": 0.303,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 8,
+         "length": "Short",
+         "speed": "Low",
+         "feed": "Medium",
+         "rpm": 6000,
+         "ipm": 27.0,
+         "time": 1.42,
+         "util": 0.169,
+         "fails": 0,
+         "tool_util": 0.169,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 9,
+         "length": "Short",
+         "speed": "Low",
+         "feed": "Low",
+         "rpm": 6000,
+         "ipm": 21.0,
+         "time": 1.83,
+         "util": 0.224,
+         "fails": 0,
+         "tool_util": 0.224,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 10,
+         "length": "Long",
+         "speed": "High",
+         "feed": "High",
+         "rpm": 12000,
+         "ipm": 36.0,
+         "time": 1.07,
+         "util": 0.354,
+         "fails": 0,
+         "tool_util": 0.642,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 11,
+         "length": "Long",
+         "speed": "High",
+         "feed": "Medium",
+         "rpm": 12000,
+         "ipm": 27.0,
+         "time": 1.42,
+         "util": 0.449,
+         "fails": 0,
+         "tool_util": 0.673,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 12,
+         "length": "Long",
+         "speed": "High",
+         "feed": "Low",
+         "rpm": 12000,
+         "ipm": 20.0,
+         "time": 1.92,
+         "util": 0.39,
+         "fails": 0,
+         "tool_util": 0.39,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 13,
+         "length": "Long",
+         "speed": "Medium",
+         "feed": "High",
+         "rpm": 9000,
+         "ipm": 36.0,
+         "time": 1.07,
+         "util": 0.406,
+         "fails": 0,
+         "tool_util": 1.445,
+         "tool_fails": 3,
+         "tool_fail_regions": [
+          "\u00d84 holes"
+         ]
+        },
+        {
+         "plate": 14,
+         "length": "Long",
+         "speed": "Medium",
+         "feed": "Medium",
+         "rpm": 9000,
+         "ipm": 27.0,
+         "time": 1.42,
+         "util": 0.268,
+         "fails": 0,
+         "tool_util": 1.469,
+         "tool_fails": 3,
+         "tool_fail_regions": [
+          "\u00d84 holes"
+         ]
+        },
+        {
+         "plate": 15,
+         "length": "Long",
+         "speed": "Medium",
+         "feed": "Low",
+         "rpm": 9000,
+         "ipm": 21.0,
+         "time": 1.83,
+         "util": 0.272,
+         "fails": 0,
+         "tool_util": 1.244,
+         "tool_fails": 1,
+         "tool_fail_regions": [
+          "\u00d84 holes"
+         ]
+        },
+        {
+         "plate": 16,
+         "length": "Long",
+         "speed": "Low",
+         "feed": "High",
+         "rpm": 6000,
+         "ipm": 36.0,
+         "time": 1.07,
+         "util": 0.327,
+         "fails": 0,
+         "tool_util": 1.941,
+         "tool_fails": 8,
+         "tool_fail_regions": [
+          "\u00d84 holes"
+         ]
+        },
+        {
+         "plate": 17,
+         "length": "Long",
+         "speed": "Low",
+         "feed": "Medium",
+         "rpm": 6000,
+         "ipm": 27.0,
+         "time": 1.42,
+         "util": 0.382,
+         "fails": 0,
+         "tool_util": 1.945,
+         "tool_fails": 8,
+         "tool_fail_regions": [
+          "\u00d84 holes"
+         ]
+        },
+        {
+         "plate": 18,
+         "length": "Long",
+         "speed": "Low",
+         "feed": "Low",
+         "rpm": 6000,
+         "ipm": 21.0,
+         "time": 1.83,
+         "util": 0.256,
+         "fails": 0,
+         "tool_util": 1.579,
+         "tool_fails": 8,
+         "tool_fail_regions": [
+          "\u00d84 holes"
+         ]
+        },
+        {
+         "plate": 19,
+         "length": "Operator's choice",
+         "speed": "Operator's choice",
+         "feed": "Operator's choice",
+         "rpm": 12000,
+         "ipm": 36.0,
+         "time": 1.07,
+         "util": 0.177,
+         "fails": 0,
+         "tool_util": 0.177,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 20,
+         "length": "Operator's choice",
+         "speed": "Operator's choice",
+         "feed": "Operator's choice",
+         "rpm": 12000,
+         "ipm": 36.0,
+         "time": 1.07,
+         "util": 0.232,
+         "fails": 0,
+         "tool_util": 0.232,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        }
+       ]
+      }
+     ],
+     "setup": "Setup 1 \u00b7 Top"
+    },
+    {
+     "id": "P8",
+     "side": null,
+     "name": "Keyhole radius",
+     "desc": "R2.5 next to \u00d810 hole",
+     "kind": "radius",
+     "size": 2.5,
+     "count": 1,
+     "features": [
+      "CYLINDER3"
+     ],
+     "items": [
+      "RADIUS1"
+     ],
+     "note": "RADIUS1 measures about 3.2 against R2.5 on all 20 plates, whatever the setup. Likely a specification or measurement issue; not used as evidence.",
+     "evidence": "issue",
+     "ops": [
+      {
+       "tool": "T5",
+       "strategy": [
+        {
+         "label": "Entry",
+         "value": "Helical entry",
+         "conf": "Extracted",
+         "note": "1455 helical, 288 ramped, 32 plunge moves"
+        },
+        {
+         "label": "Cut direction",
+         "value": "Climb",
+         "conf": "Extracted",
+         "note": "93% of arcs G3, spindle M3"
+        },
+        {
+         "label": "Stock to leave (XY)",
+         "value": "-0.0005\" (cuts past nominal)",
+         "conf": "Extracted",
+         "note": "From the CAM header comment"
+        },
+        {
+         "label": "Cutter compensation",
+         "value": "Off (G40)",
+         "conf": "Extracted",
+         "note": "Path is computed for this exact tool diameter; it cannot be reused with another tool"
+        }
+       ],
+       "strategy_src": "Identical in all 19 complete plate programs (plate 4 is a partial rerun)",
+       "name": "1/8\" flat end mill",
+       "type": "End mill",
+       "dia": 0.125,
+       "short": 0.375,
+       "long": 1.375,
+       "op": "Circular interpolate",
+       "candidates": [
+        {
+         "plate": 1,
+         "length": "Short",
+         "speed": "High",
+         "feed": "High",
+         "rpm": 12000,
+         "ipm": 36.0,
+         "time": 0.36,
+         "util": null,
+         "fails": 0,
+         "tool_util": 0.173,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 2,
+         "length": "Short",
+         "speed": "High",
+         "feed": "Medium",
+         "rpm": 12000,
+         "ipm": 27.0,
+         "time": 0.47,
+         "util": null,
+         "fails": 0,
+         "tool_util": 0.228,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 3,
+         "length": "Short",
+         "speed": "High",
+         "feed": "Low",
+         "rpm": 12000,
+         "ipm": 20.0,
+         "time": 0.64,
+         "util": null,
+         "fails": 0,
+         "tool_util": 0.224,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 5,
+         "length": "Short",
+         "speed": "Medium",
+         "feed": "Medium",
+         "rpm": 9000,
+         "ipm": 27.0,
+         "time": 0.47,
+         "util": null,
+         "fails": 0,
+         "tool_util": 0.138,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 6,
+         "length": "Short",
+         "speed": "Medium",
+         "feed": "Low",
+         "rpm": 9000,
+         "ipm": 21.0,
+         "time": 0.61,
+         "util": null,
+         "fails": 0,
+         "tool_util": 0.276,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 7,
+         "length": "Short",
+         "speed": "Low",
+         "feed": "High",
+         "rpm": 6000,
+         "ipm": 36.0,
+         "time": 0.36,
+         "util": null,
+         "fails": 0,
+         "tool_util": 0.303,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 8,
+         "length": "Short",
+         "speed": "Low",
+         "feed": "Medium",
+         "rpm": 6000,
+         "ipm": 27.0,
+         "time": 0.47,
+         "util": null,
+         "fails": 0,
+         "tool_util": 0.169,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 9,
+         "length": "Short",
+         "speed": "Low",
+         "feed": "Low",
+         "rpm": 6000,
+         "ipm": 21.0,
+         "time": 0.61,
+         "util": null,
+         "fails": 0,
+         "tool_util": 0.224,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 10,
+         "length": "Long",
+         "speed": "High",
+         "feed": "High",
+         "rpm": 12000,
+         "ipm": 36.0,
+         "time": 0.36,
+         "util": null,
+         "fails": 0,
+         "tool_util": 0.642,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 11,
+         "length": "Long",
+         "speed": "High",
+         "feed": "Medium",
+         "rpm": 12000,
+         "ipm": 27.0,
+         "time": 0.47,
+         "util": null,
+         "fails": 0,
+         "tool_util": 0.673,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 12,
+         "length": "Long",
+         "speed": "High",
+         "feed": "Low",
+         "rpm": 12000,
+         "ipm": 20.0,
+         "time": 0.64,
+         "util": null,
+         "fails": 0,
+         "tool_util": 0.39,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 13,
+         "length": "Long",
+         "speed": "Medium",
+         "feed": "High",
+         "rpm": 9000,
+         "ipm": 36.0,
+         "time": 0.36,
+         "util": null,
+         "fails": 0,
+         "tool_util": 1.445,
+         "tool_fails": 3,
+         "tool_fail_regions": [
+          "\u00d84 holes"
+         ]
+        },
+        {
+         "plate": 14,
+         "length": "Long",
+         "speed": "Medium",
+         "feed": "Medium",
+         "rpm": 9000,
+         "ipm": 27.0,
+         "time": 0.47,
+         "util": null,
+         "fails": 0,
+         "tool_util": 1.469,
+         "tool_fails": 3,
+         "tool_fail_regions": [
+          "\u00d84 holes"
+         ]
+        },
+        {
+         "plate": 15,
+         "length": "Long",
+         "speed": "Medium",
+         "feed": "Low",
+         "rpm": 9000,
+         "ipm": 21.0,
+         "time": 0.61,
+         "util": null,
+         "fails": 0,
+         "tool_util": 1.244,
+         "tool_fails": 1,
+         "tool_fail_regions": [
+          "\u00d84 holes"
+         ]
+        },
+        {
+         "plate": 16,
+         "length": "Long",
+         "speed": "Low",
+         "feed": "High",
+         "rpm": 6000,
+         "ipm": 36.0,
+         "time": 0.36,
+         "util": null,
+         "fails": 0,
+         "tool_util": 1.941,
+         "tool_fails": 8,
+         "tool_fail_regions": [
+          "\u00d84 holes"
+         ]
+        },
+        {
+         "plate": 17,
+         "length": "Long",
+         "speed": "Low",
+         "feed": "Medium",
+         "rpm": 6000,
+         "ipm": 27.0,
+         "time": 0.47,
+         "util": null,
+         "fails": 0,
+         "tool_util": 1.945,
+         "tool_fails": 8,
+         "tool_fail_regions": [
+          "\u00d84 holes"
+         ]
+        },
+        {
+         "plate": 18,
+         "length": "Long",
+         "speed": "Low",
+         "feed": "Low",
+         "rpm": 6000,
+         "ipm": 21.0,
+         "time": 0.61,
+         "util": null,
+         "fails": 0,
+         "tool_util": 1.579,
+         "tool_fails": 8,
+         "tool_fail_regions": [
+          "\u00d84 holes"
+         ]
+        },
+        {
+         "plate": 19,
+         "length": "Operator's choice",
+         "speed": "Operator's choice",
+         "feed": "Operator's choice",
+         "rpm": 12000,
+         "ipm": 36.0,
+         "time": 0.36,
+         "util": null,
+         "fails": 0,
+         "tool_util": 0.177,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 20,
+         "length": "Operator's choice",
+         "speed": "Operator's choice",
+         "feed": "Operator's choice",
+         "rpm": 12000,
+         "ipm": 36.0,
+         "time": 0.36,
+         "util": null,
+         "fails": 0,
+         "tool_util": 0.232,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        }
+       ]
+      }
+     ],
+     "setup": "Setup 1 \u00b7 Top"
+    },
+    {
+     "id": "P9",
+     "side": null,
+     "name": "Engraving",
+     "desc": "Part marking text",
+     "kind": "engrave",
+     "size": 3.2,
+     "count": 1,
+     "features": [],
+     "items": [],
+     "note": "Engraving is not inspected in the QIF results; only the NC settings are available.",
+     "evidence": "settings",
+     "ops": [
+      {
+       "tool": "T23",
+       "strategy": [
+        {
+         "label": "Pattern",
+         "value": "Plunge per stroke, to Z-0.0100\"",
+         "conf": "Extracted",
+         "note": "Z level from the program origin, not necessarily the engraving depth"
+        }
+       ],
+       "strategy_src": "Identical in all 19 complete plate programs (plate 4 is a partial rerun)",
+       "name": "1/8\" engraving tool (spot drill)",
+       "type": "Engraver",
+       "dia": 0.125,
+       "short": 0.375,
+       "long": 1.375,
+       "op": "Engrave",
+       "candidates": [
+        {
+         "plate": 1,
+         "length": "Short",
+         "speed": "High",
+         "feed": "High",
+         "rpm": 10000,
+         "ipm": 40.0,
+         "time": 1.1,
+         "util": null,
+         "fails": 0,
+         "tool_util": null,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 2,
+         "length": "Short",
+         "speed": "High",
+         "feed": "Medium",
+         "rpm": 10000,
+         "ipm": 30.0,
+         "time": 1.47,
+         "util": null,
+         "fails": 0,
+         "tool_util": null,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 3,
+         "length": "Short",
+         "speed": "High",
+         "feed": "Low",
+         "rpm": 10000,
+         "ipm": 20.0,
+         "time": 2.2,
+         "util": null,
+         "fails": 0,
+         "tool_util": null,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 5,
+         "length": "Short",
+         "speed": "Medium",
+         "feed": "Medium",
+         "rpm": 9000,
+         "ipm": 30.0,
+         "time": 1.47,
+         "util": null,
+         "fails": 0,
+         "tool_util": null,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 6,
+         "length": "Short",
+         "speed": "Medium",
+         "feed": "Low",
+         "rpm": 9000,
+         "ipm": 21.0,
+         "time": 2.1,
+         "util": null,
+         "fails": 0,
+         "tool_util": null,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 7,
+         "length": "Short",
+         "speed": "Low",
+         "feed": "High",
+         "rpm": 6000,
+         "ipm": 36.0,
+         "time": 1.22,
+         "util": null,
+         "fails": 0,
+         "tool_util": null,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 8,
+         "length": "Short",
+         "speed": "Low",
+         "feed": "Medium",
+         "rpm": 6000,
+         "ipm": 27.0,
+         "time": 1.63,
+         "util": null,
+         "fails": 0,
+         "tool_util": null,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 9,
+         "length": "Short",
+         "speed": "Low",
+         "feed": "Low",
+         "rpm": 6000,
+         "ipm": 21.0,
+         "time": 2.1,
+         "util": null,
+         "fails": 0,
+         "tool_util": null,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 10,
+         "length": "Long",
+         "speed": "High",
+         "feed": "High",
+         "rpm": 10000,
+         "ipm": 40.0,
+         "time": 1.1,
+         "util": null,
+         "fails": 0,
+         "tool_util": null,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 11,
+         "length": "Long",
+         "speed": "High",
+         "feed": "Medium",
+         "rpm": 10000,
+         "ipm": 30.0,
+         "time": 1.47,
+         "util": null,
+         "fails": 0,
+         "tool_util": null,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 12,
+         "length": "Long",
+         "speed": "High",
+         "feed": "Low",
+         "rpm": 12000,
+         "ipm": 20.0,
+         "time": 2.2,
+         "util": null,
+         "fails": 0,
+         "tool_util": null,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 13,
+         "length": "Long",
+         "speed": "Medium",
+         "feed": "High",
+         "rpm": 9000,
+         "ipm": 40.0,
+         "time": 1.1,
+         "util": null,
+         "fails": 0,
+         "tool_util": null,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 14,
+         "length": "Long",
+         "speed": "Medium",
+         "feed": "Medium",
+         "rpm": 9000,
+         "ipm": 30.0,
+         "time": 1.47,
+         "util": null,
+         "fails": 0,
+         "tool_util": null,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 15,
+         "length": "Long",
+         "speed": "Medium",
+         "feed": "Low",
+         "rpm": 9000,
+         "ipm": 21.0,
+         "time": 2.1,
+         "util": null,
+         "fails": 0,
+         "tool_util": null,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 16,
+         "length": "Long",
+         "speed": "Low",
+         "feed": "High",
+         "rpm": 6000,
+         "ipm": 36.0,
+         "time": 1.22,
+         "util": null,
+         "fails": 0,
+         "tool_util": null,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 17,
+         "length": "Long",
+         "speed": "Low",
+         "feed": "Medium",
+         "rpm": 6000,
+         "ipm": 27.0,
+         "time": 1.63,
+         "util": null,
+         "fails": 0,
+         "tool_util": null,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 18,
+         "length": "Long",
+         "speed": "Low",
+         "feed": "Low",
+         "rpm": 6000,
+         "ipm": 21.0,
+         "time": 2.1,
+         "util": null,
+         "fails": 0,
+         "tool_util": null,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 19,
+         "length": "Operator's choice",
+         "speed": "Operator's choice",
+         "feed": "Operator's choice",
+         "rpm": 10000,
+         "ipm": 40.0,
+         "time": 1.1,
+         "util": null,
+         "fails": 0,
+         "tool_util": null,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        },
+        {
+         "plate": 20,
+         "length": "Operator's choice",
+         "speed": "Operator's choice",
+         "feed": "Operator's choice",
+         "rpm": 10000,
+         "ipm": 40.0,
+         "time": 1.1,
+         "util": null,
+         "fails": 0,
+         "tool_util": null,
+         "tool_fails": 0,
+         "tool_fail_regions": []
+        }
+       ]
+      }
+     ],
+     "setup": "Setup 1 \u00b7 Top"
+    }
+   ],
+   "files": [
+    {
+     "kind": "NC",
+     "name": "NIST_MTC_CRADA_PLATE-1 \u2026 -20.NC",
+     "detail": "20 programs \u00b7 7 tools \u00b7 tool length \u00d7 speed \u00d7 feed experiment"
+    },
+    {
+     "kind": "QIF Results",
+     "name": "PlateResults_20_samples.QIF",
+     "detail": "QIF 2.1 \u2192 3.0 \u00b7 20 plates \u00b7 620 measurements"
+    },
+    {
+     "kind": "Setup sheet",
+     "name": "Plate-Setup-and-Tooling.xlsx",
+     "detail": "DOE table, tool feeds/speeds/lengths, operator notes"
+    }
+   ],
+   "observations": [
+    "Slower RPMs caused chips to gather in flutes of smaller diameter end mills, causing swirls on finish.",
+    "Parts 16\u201318: lower RPMs caused some holes to cut oversized due to flexing of small-diameter, long end mills.",
+    "Longer tool lengths caused more vibration, so more chatter on the finish."
+   ],
+   "inspected": "Mar 2017 \u00b7 CheckMate, Nikon CMM"
+  },
+  {
+   "id": "BOX",
+   "name": "MTC box",
+   "file": "nist_mtc_crada_box_rev-A.stp",
+   "has_setup": true,
+   "data": "real",
+   "parts": 19,
+   "nc": 5,
+   "dims": "152.4 \u00d7 101.6 \u00d7 72.3 mm",
+   "families": {
+    "hole": 15,
+    "cbore": 4,
+    "tap": 8,
+    "slot": 3,
+    "pocket": 1,
+    "face": 2
+   },
+   "regions": [
+    {
+     "id": "B1",
+     "side": "bottom",
+     "name": "Base face & outside",
+     "desc": "Bottom face and outer walls",
+     "kind": "face",
+     "size": null,
+     "count": 1,
+     "setup": "Setup 1 \u00b7 Bottom",
+     "ops": [
+      {
+       "tool": "B1",
+       "name": "3/4\" flat end mill",
+       "type": "End mill",
+       "dia": 0.75,
+       "op": "Rough & face",
+       "setup": "Setup 1 \u00b7 Bottom",
+       "strategy": [
+        {
+         "label": "Entry",
+         "value": "Ramped entry",
+         "conf": "Extracted",
+         "note": "23 helical, 3453 ramped, 141 plunge moves"
+        },
+        {
+         "label": "Cut direction",
+         "value": "Conventional",
+         "conf": "Inferred",
+         "note": "53% of arcs G3, spindle M3"
+        },
+        {
+         "label": "Stock to leave (XY)",
+         "value": "+0.0050\" (finish allowance)",
+         "conf": "Extracted",
+         "note": "From the CAM header comment"
+        },
+        {
+         "label": "Step-down",
+         "value": "\u2248 0.029\" over 32 levels",
+         "conf": "Inferred",
+         "note": "Most common Z gap between cutting levels"
+        },
+        {
+         "label": "Cutter compensation",
+         "value": "Off (G40)",
+         "conf": "Extracted",
+         "note": "Path is computed for this exact tool diameter; it cannot be reused with another tool"
+        }
+       ],
+       "strategy_src": "NIST_MTC_CRADA_BOX_REV-A OP1 (Bottom).NC",
+       "rpm": 12000,
+       "ipm": 100.0,
+       "time": 10.77,
+       "short": null,
+       "long": null
+      },
+      {
+       "tool": "B2",
+       "name": "1/2\" bull end mill R0.125",
+       "type": "Bull end mill",
+       "dia": 0.5,
+       "op": "Finish walls",
+       "setup": "Setup 1 \u00b7 Bottom",
+       "strategy": [
+        {
+         "label": "Entry",
+         "value": "Ramped entry",
+         "conf": "Extracted",
+         "note": "0 helical, 82 ramped, 35 plunge moves"
+        },
+        {
+         "label": "Cut direction",
+         "value": "Climb",
+         "conf": "Inferred",
+         "note": "67% of arcs G2, spindle M3"
+        },
+        {
+         "label": "Stock to leave (XY)",
+         "value": "0 (finish to size)",
+         "conf": "Extracted",
+         "note": "From the CAM header comment"
+        },
+        {
+         "label": "Cutter compensation",
+         "value": "Off (G40)",
+         "conf": "Extracted",
+         "note": "Path is computed for this exact tool diameter; it cannot be reused with another tool"
+        }
+       ],
+       "strategy_src": "NIST_MTC_CRADA_BOX_REV-A OP1 (Bottom).NC",
+       "rpm": 12000,
+       "ipm": 85.0,
+       "time": 7.6,
+       "short": null,
+       "long": null
+      }
+     ],
+     "evidence": "single",
+     "stats": {
+      "checks": 1,
+      "worst_ppk": 5.24,
+      "fails": [],
+      "parts": 19
+     },
+     "note": null
+    },
+    {
+     "id": "B2",
+     "side": null,
+     "name": "Counterbored mounting holes",
+     "desc": "4 \u00d7 \u00d86.6 thru, \u00d811 cbore",
+     "kind": "cbore",
+     "size": 6.6,
+     "count": 4,
+     "setup": "Setup 1 \u00b7 Bottom",
+     "ops": [
+      {
+       "tool": "B5",
+       "name": "6 mm flat end mill",
+       "type": "End mill",
+       "dia": 0.236,
+       "op": "Circular interpolate",
+       "setup": "Setup 1 \u00b7 Bottom",
+       "strategy": [
+        {
+         "label": "Entry",
+         "value": "Ramped entry",
+         "conf": "Extracted",
+         "note": "0 helical, 6052 ramped, 8 plunge moves"
+        },
+        {
+         "label": "Cut direction",
+         "value": "Climb",
+         "conf": "Extracted",
+         "note": "100% of arcs G3, spindle M3"
+        },
+        {
+         "label": "Cutter compensation",
+         "value": "Off (G40)",
+         "conf": "Extracted",
+         "note": "Path is computed for this exact tool diameter; it cannot be reused with another tool"
+        }
+       ],
+       "strategy_src": "NIST_MTC_CRADA_BOX_REV-A OP1 (Bottom).NC",
+       "rpm": 12000,
+       "ipm": 25.0,
+       "time": 2.75,
+       "short": null,
+       "long": null
+      }
+     ],
+     "evidence": "single",
+     "stats": {
+      "checks": 16,
+      "worst_ppk": 2.68,
+      "fails": [],
+      "parts": 19
+     },
+     "note": null
+    },
+    {
+     "id": "B3",
+     "side": null,
+     "name": "Cable entry holes",
+     "desc": "2 \u00d7 \u00d812.5 front, 2 \u00d7 back",
+     "kind": "hole_l",
+     "size": 12.5,
+     "count": 4,
+     "setup": "Setup 2 \u00b7 Front / Setup 3 \u00b7 Back",
+     "ops": [
+      {
+       "tool": "B3",
+       "name": "6 mm flat end mill",
+       "type": "End mill",
+       "dia": 0.236,
+       "op": "Circular interpolate",
+       "setup": "Setup 2 \u00b7 Front",
+       "strategy": [
+        {
+         "label": "Entry",
+         "value": "Ramped entry",
+         "conf": "Extracted",
+         "note": "0 helical, 1114 ramped, 4 plunge moves"
+        },
+        {
+         "label": "Cut direction",
+         "value": "Climb",
+         "conf": "Extracted",
+         "note": "100% of arcs G3, spindle M3"
+        },
+        {
+         "label": "Cutter compensation",
+         "value": "Off (G40)",
+         "conf": "Extracted",
+         "note": "Path is computed for this exact tool diameter; it cannot be reused with another tool"
+        }
+       ],
+       "strategy_src": "NIST_MTC_CRADA_BOX_REV-A OP2 (Front).NC",
+       "rpm": 12000,
+       "ipm": 30.0,
+       "time": 0.91,
+       "short": null,
+       "long": null
+      },
+      {
+       "tool": "B3",
+       "name": "1/4\" flat end mill",
+       "type": "End mill",
+       "dia": 0.25,
+       "op": "Circular interpolate",
+       "setup": "Setup 3 \u00b7 Back",
+       "strategy": [
+        {
+         "label": "Entry",
+         "value": "Ramped entry",
+         "conf": "Extracted",
+         "note": "0 helical, 1114 ramped, 4 plunge moves"
+        },
+        {
+         "label": "Cut direction",
+         "value": "Climb",
+         "conf": "Extracted",
+         "note": "100% of arcs G3, spindle M3"
+        },
+        {
+         "label": "Cutter compensation",
+         "value": "Off (G40)",
+         "conf": "Extracted",
+         "note": "Path is computed for this exact tool diameter; it cannot be reused with another tool"
+        }
+       ],
+       "strategy_src": "NIST_MTC_CRADA_BOX_REV-A OP3 (Back).NC",
+       "rpm": 12000,
+       "ipm": 30.0,
+       "time": 0.9,
+       "short": null,
+       "long": null
+      }
+     ],
+     "evidence": "single",
+     "stats": {
+      "checks": 4,
+      "worst_ppk": 3.43,
+      "fails": [],
+      "parts": 19
+     },
+     "note": null
+    },
+    {
+     "id": "B4",
+     "side": null,
+     "name": "Side wall holes",
+     "desc": "3 \u00d7 \u00d87.5 left wall",
+     "kind": "hole_l",
+     "size": 7.5,
+     "count": 3,
+     "setup": "Setup 4 \u00b7 Left",
+     "ops": [
+      {
+       "tool": "B5",
+       "name": "1/4\" flat end mill",
+       "type": "End mill",
+       "dia": 0.25,
+       "op": "Circular interpolate",
+       "setup": "Setup 4 \u00b7 Left",
+       "strategy": [
+        {
+         "label": "Entry",
+         "value": "Ramped entry",
+         "conf": "Extracted",
+         "note": "0 helical, 2589 ramped, 6 plunge moves"
+        },
+        {
+         "label": "Cut direction",
+         "value": "Climb",
+         "conf": "Extracted",
+         "note": "100% of arcs G3, spindle M3"
+        },
+        {
+         "label": "Cutter compensation",
+         "value": "Off (G40)",
+         "conf": "Extracted",
+         "note": "Path is computed for this exact tool diameter; it cannot be reused with another tool"
+        }
+       ],
+       "strategy_src": "NIST_MTC_CRADA_BOX_REV-A OP4 (Left, Engraving).NC",
+       "rpm": 12000,
+       "ipm": 28.0,
+       "time": 1.34,
+       "short": null,
+       "long": null
+      }
+     ],
+     "evidence": "single",
+     "stats": {
+      "checks": 3,
+      "worst_ppk": 8.03,
+      "fails": [],
+      "parts": 19
+     },
+     "note": null
+    },
+    {
+     "id": "B5",
+     "side": null,
+     "name": "Engraving",
+     "desc": "Part marking, left wall",
+     "kind": "engrave",
+     "size": 3.2,
+     "count": 1,
+     "setup": "Setup 4 \u00b7 Left",
+     "ops": [
+      {
+       "tool": "B6",
+       "name": "1/8\" engraving tool (spot drill)",
+       "type": "Engraver",
+       "dia": 0.125,
+       "op": "Engrave",
+       "setup": "Setup 4 \u00b7 Left",
+       "strategy": [
+        {
+         "label": "Pattern",
+         "value": "Plunge per stroke, to Z-0.0065\"",
+         "conf": "Extracted",
+         "note": "Z level from the program origin, not necessarily the engraving depth"
+        }
+       ],
+       "strategy_src": "NIST_MTC_CRADA_BOX_REV-A OP4 (Left, Engraving).NC",
+       "rpm": 12000,
+       "ipm": 38.0,
+       "time": 2.62,
+       "short": null,
+       "long": null
+      }
+     ],
+     "evidence": "settings",
+     "stats": null,
+     "note": null
+    },
+    {
+     "id": "B6",
+     "side": null,
+     "name": "Cavity pocket",
+     "desc": "144 \u00d7 94 \u00d7 52.5 deep",
+     "kind": "pocket",
+     "size": 94.0,
+     "count": 1,
+     "setup": "Setup 5 \u00b7 Cavity side",
+     "ops": [
+      {
+       "tool": "B1",
+       "name": "3/4\" flat end mill",
+       "type": "End mill",
+       "dia": 0.75,
+       "op": "Rough pocket",
+       "setup": "Setup 5 \u00b7 Cavity side",
+       "strategy": [
+        {
+         "label": "Entry",
+         "value": "Ramped entry",
+         "conf": "Extracted",
+         "note": "0 helical, 23 ramped, 0 plunge moves"
+        },
+        {
+         "label": "Cut direction",
+         "value": "Climb",
+         "conf": "Extracted",
+         "note": "97% of arcs G3, spindle M3"
+        },
+        {
+         "label": "Stock to leave (XY)",
+         "value": "+0.0050\" (finish allowance)",
+         "conf": "Extracted",
+         "note": "From the CAM header comment"
+        },
+        {
+         "label": "Step-down",
+         "value": "\u2248 0.062\" over 23 levels",
+         "conf": "Inferred",
+         "note": "Most common Z gap between cutting levels"
+        },
+        {
+         "label": "Step-over",
+         "value": "\u2248 0.083\" (11% of tool \u00d8)",
+         "conf": "Inferred",
+         "note": "Most common gap between parallel passes"
+        },
+        {
+         "label": "Clearing style",
+         "value": "Adaptive / high-speed",
+         "conf": "Inferred",
+         "note": "Small step-over with many arcs"
+        },
+        {
+         "label": "Cutter compensation",
+         "value": "Off (G40)",
+         "conf": "Extracted",
+         "note": "Path is computed for this exact tool diameter; it cannot be reused with another tool"
+        }
+       ],
+       "strategy_src": "NIST_MTC_CRADA_BOX_REV-A OP5 (Cavity Side).NC",
+       "rpm": 12000,
+       "ipm": 75.0,
+       "time": 7.07,
+       "short": null,
+       "long": null
+      },
+      {
+       "tool": "B2",
+       "name": "1/2\" flat end mill",
+       "type": "End mill",
+       "dia": 0.5,
+       "op": "Semi-finish",
+       "setup": "Setup 5 \u00b7 Cavity side",
+       "strategy": [
+        {
+         "label": "Entry",
+         "value": "Ramped entry",
+         "conf": "Extracted",
+         "note": "28 helical, 378 ramped, 67 plunge moves"
+        },
+        {
+         "label": "Cut direction",
+         "value": "Climb",
+         "conf": "Inferred",
+         "note": "73% of arcs G3, spindle M3"
+        },
+        {
+         "label": "Stock to leave (XY)",
+         "value": "+0.0050\" (finish allowance)",
+         "conf": "Extracted",
+         "note": "From the CAM header comment"
+        },
+        {
+         "label": "Cutter compensation",
+         "value": "Off (G40)",
+         "conf": "Extracted",
+         "note": "Path is computed for this exact tool diameter; it cannot be reused with another tool"
+        }
+       ],
+       "strategy_src": "NIST_MTC_CRADA_BOX_REV-A OP5 (Cavity Side).NC",
+       "rpm": 12000,
+       "ipm": 60.0,
+       "time": 5.18,
+       "short": null,
+       "long": null
+      },
+      {
+       "tool": "B10",
+       "name": "6 mm carbide flat end mill",
+       "type": "End mill",
+       "dia": 0.236,
+       "op": "Finish walls",
+       "setup": "Setup 5 \u00b7 Cavity side",
+       "strategy": [
+        {
+         "label": "Entry",
+         "value": "Ramped entry",
+         "conf": "Extracted",
+         "note": "0 helical, 1220 ramped, 3 plunge moves"
+        },
+        {
+         "label": "Cut direction",
+         "value": "Climb",
+         "conf": "Inferred",
+         "note": "67% of arcs G3, spindle M3"
+        },
+        {
+         "label": "Stock to leave (XY)",
+         "value": "+0.0006\" (finish)",
+         "conf": "Extracted",
+         "note": "From the CAM header comment"
+        },
+        {
+         "label": "Cutter compensation",
+         "value": "Off (G40)",
+         "conf": "Extracted",
+         "note": "Path is computed for this exact tool diameter; it cannot be reused with another tool"
+        }
+       ],
+       "strategy_src": "NIST_MTC_CRADA_BOX_REV-A OP5 (Cavity Side).NC",
+       "rpm": 3200,
+       "ipm": 55.0,
+       "time": 21.17,
+       "short": null,
+       "long": null
+      },
+      {
+       "tool": "B9",
+       "name": "6 mm carbide ball end mill",
+       "type": "Ball end mill",
+       "dia": 0.236,
+       "op": "Finish corners",
+       "setup": "Setup 5 \u00b7 Cavity side",
+       "strategy": [
+        {
+         "label": "Entry",
+         "value": "Plunge entry",
+         "conf": "Extracted",
+         "note": "0 helical, 0 ramped, 40 plunge moves"
+        },
+        {
+         "label": "Cut direction",
+         "value": "Climb",
+         "conf": "Inferred",
+         "note": "74% of arcs G3, spindle M3"
+        },
+        {
+         "label": "Stock to leave (XY)",
+         "value": "+0.0001\" (finish)",
+         "conf": "Extracted",
+         "note": "From the CAM header comment"
+        },
+        {
+         "label": "Cutter compensation",
+         "value": "Off (G40)",
+         "conf": "Extracted",
+         "note": "Path is computed for this exact tool diameter; it cannot be reused with another tool"
+        }
+       ],
+       "strategy_src": "NIST_MTC_CRADA_BOX_REV-A OP5 (Cavity Side).NC",
+       "rpm": 9500,
+       "ipm": 45.0,
+       "time": 4.05,
+       "short": null,
+       "long": null
+      }
+     ],
+     "evidence": "single",
+     "stats": {
+      "checks": 3,
+      "worst_ppk": 6.19,
+      "fails": [],
+      "parts": 19
+     },
+     "note": null
+    },
+    {
+     "id": "B7",
+     "side": null,
+     "name": "Tapped holes M4",
+     "desc": "8 \u00d7 M4\u00d70.7 (lid + floor)",
+     "kind": "tap",
+     "size": 4.0,
+     "count": 8,
+     "setup": "Setup 5 \u00b7 Cavity side",
+     "ops": [
+      {
+       "tool": "B7",
+       "name": "3/8\" spot drill",
+       "type": "Spot drill",
+       "dia": 0.375,
+       "op": "Spot",
+       "setup": "Setup 5 \u00b7 Cavity side",
+       "strategy": [
+        {
+         "label": "Cycle",
+         "value": "Drill cycle (G81), no peck",
+         "conf": "Extracted",
+         "note": null
+        }
+       ],
+       "strategy_src": "NIST_MTC_CRADA_BOX_REV-A OP5 (Cavity Side).NC",
+       "rpm": 3000,
+       "ipm": 8.0,
+       "time": 0.15,
+       "short": null,
+       "long": null
+      },
+      {
+       "tool": "B5",
+       "name": "No. 33 drill (\u00d82.87)",
+       "type": "Drill",
+       "dia": 0.113,
+       "op": "Tap drill",
+       "setup": "Setup 5 \u00b7 Cavity side",
+       "strategy": [
+        {
+         "label": "Cycle",
+         "value": "Peck drill (G83)",
+         "conf": "Extracted",
+         "note": null
+        }
+       ],
+       "strategy_src": "NIST_MTC_CRADA_BOX_REV-A OP5 (Cavity Side).NC",
+       "rpm": 7500,
+       "ipm": 40.5,
+       "time": 0.03,
+       "short": null,
+       "long": null
+      },
+      {
+       "tool": "B8",
+       "name": "M4\u00d70.7 tap",
+       "type": "Tap",
+       "dia": 0.157,
+       "op": "Tap",
+       "setup": "Setup 5 \u00b7 Cavity side",
+       "strategy": [
+        {
+         "label": "Cycle",
+         "value": "Rigid tap (G84)",
+         "conf": "Extracted",
+         "note": null
+        }
+       ],
+       "strategy_src": "NIST_MTC_CRADA_BOX_REV-A OP5 (Cavity Side).NC",
+       "rpm": 175,
+       "ipm": 4.83,
+       "time": 0.25,
+       "short": null,
+       "long": null
+      }
+     ],
+     "evidence": "single",
+     "stats": {
+      "checks": 13,
+      "worst_ppk": 0.55,
+      "fails": [
+       "A07"
+      ],
+      "parts": 19
+     },
+     "note": "The tap-drill holes failed position on part A07 (HOLE_PATTERN7_1, 1.063 vs \u00d80.5)."
+    },
+    {
+     "id": "B8",
+     "side": null,
+     "name": "Vent slots",
+     "desc": "3 \u00d7 20 \u00d7 5, front wall",
+     "kind": "slot",
+     "size": 5.0,
+     "count": 3,
+     "setup": "Setup 3 \u00b7 Back",
+     "ops": [
+      {
+       "tool": "B4",
+       "name": "1/8\" flat end mill",
+       "type": "End mill",
+       "dia": 0.125,
+       "op": "Slot mill",
+       "setup": "Setup 3 \u00b7 Back",
+       "strategy": [
+        {
+         "label": "Entry",
+         "value": "Ramped entry",
+         "conf": "Extracted",
+         "note": "0 helical, 1629 ramped, 6 plunge moves"
+        },
+        {
+         "label": "Cut direction",
+         "value": "Climb",
+         "conf": "Extracted",
+         "note": "100% of arcs G3, spindle M3"
+        },
+        {
+         "label": "Cutter compensation",
+         "value": "Off (G40)",
+         "conf": "Extracted",
+         "note": "Path is computed for this exact tool diameter; it cannot be reused with another tool"
+        }
+       ],
+       "strategy_src": "NIST_MTC_CRADA_BOX_REV-A OP3 (Back).NC",
+       "rpm": 12000,
+       "ipm": 30.0,
+       "time": 3.93,
+       "short": null,
+       "long": null
+      }
+     ],
+     "evidence": "single",
+     "stats": {
+      "checks": 6,
+      "worst_ppk": 4.67,
+      "fails": [],
+      "parts": 19
+     },
+     "note": null
+    },
+    {
+     "id": "B9",
+     "side": "top",
+     "name": "Rim face",
+     "desc": "Top of walls (lid seat)",
+     "kind": "face",
+     "size": null,
+     "count": 1,
+     "setup": "Setup 5 \u00b7 Cavity side",
+     "ops": [
+      {
+       "tool": "B24",
+       "name": "2\" face mill",
+       "type": "Face mill",
+       "dia": 2.0,
+       "op": "Face",
+       "setup": "Setup 5 \u00b7 Cavity side",
+       "strategy": [
+        {
+         "label": "Pattern",
+         "value": "Single pass at Z0",
+         "conf": "Extracted",
+         "note": null
+        },
+        {
+         "label": "Cut direction",
+         "value": "Climb",
+         "conf": "Inferred",
+         "note": "50% of arcs G2, spindle M3"
+        },
+        {
+         "label": "Cutter compensation",
+         "value": "Off (G40)",
+         "conf": "Extracted",
+         "note": "Path is computed for this exact tool diameter; it cannot be reused with another tool"
+        }
+       ],
+       "strategy_src": "NIST_MTC_CRADA_BOX_REV-A OP5 (Cavity Side).NC",
+       "rpm": 11500,
+       "ipm": 100.0,
+       "time": 3.4,
+       "short": null,
+       "long": null
+      }
+     ],
+     "evidence": "settings",
+     "stats": null,
+     "note": null
+    }
+   ],
+   "files": [
+    {
+     "kind": "Model",
+     "name": "nist_mtc_crada_box_rev-A.stp",
+     "detail": "STEP AP242"
+    },
+    {
+     "kind": "NC",
+     "name": "NIST_MTC_CRADA_BOX_REV-A OP1 \u2026 OP5.NC",
+     "detail": "5 setups \u00b7 17 tool blocks"
+    },
+    {
+     "kind": "QIF Results",
+     "name": "BoxResults_19_samples_QIF3.QIF",
+     "detail": "QIF 3.0 \u00b7 19 parts"
+    }
+   ],
+   "observations": [],
+   "inspected": "Mar 2017 \u00b7 CheckMate, Nikon CMM"
+  },
+  {
+   "id": "COVER",
+   "name": "MTC cover",
+   "file": "nist_mtc_crada_cover_rev-B.stp",
+   "has_setup": true,
+   "data": "partial",
+   "parts": 20,
+   "nc": 1,
+   "dims": "152.4 \u00d7 101.6 \u00d7 6 mm",
+   "families": {
+    "hole": 20,
+    "engrave": 1,
+    "face": 1
+   },
+   "regions": [
+    {
+     "id": "C1",
+     "name": "Engraving",
+     "desc": "Part marking",
+     "kind": "engrave",
+     "size": 3.2,
+     "count": 1,
+     "setup": "Setup 1 \u00b7 Top",
+     "evidence": "settings",
+     "stats": null,
+     "ops": [
+      {
+       "tool": "CT23",
+       "strategy": [
+        {
+         "label": "Pattern",
+         "value": "Plunge per stroke, to Z-0.2600\"",
+         "conf": "Extracted",
+         "note": "Z level from the program origin, not necessarily the engraving depth"
+        }
+       ],
+       "strategy_src": "NIST_MTC_CRADA_COVER_REV-A.NC",
+       "name": "1/8\" engraving tool (spot drill)",
+       "type": "Engraver",
+       "dia": 0.125,
+       "op": "Engrave",
+       "setup": "Setup 1 \u00b7 Top",
+       "rpm": 10000,
+       "ipm": 40.0,
+       "time": 0.6,
+       "short": null,
+       "long": null
+      }
+     ],
+     "note": null
+    },
+    {
+     "id": "C2",
+     "name": "Lid screw holes",
+     "desc": "4 \u00d7 \u00d84.5 corners",
+     "kind": "hole_m",
+     "size": 4.5,
+     "count": 4,
+     "setup": "\u2014",
+     "evidence": "none",
+     "stats": null,
+     "ops": [],
+     "note": "No NC program for this region in the folder; QIF results exist (20 parts) but there is no setup to transfer."
+    },
+    {
+     "id": "C3",
+     "name": "Hole pattern",
+     "desc": "16 \u00d7 \u00d84.5 on the raised face",
+     "kind": "hole_m",
+     "size": 4.5,
+     "count": 16,
+     "setup": "\u2014",
+     "evidence": "none",
+     "stats": null,
+     "ops": [],
+     "note": "No NC program for this region in the folder; QIF results exist (20 parts) but there is no setup to transfer."
+    }
+   ],
+   "files": [
+    {
+     "kind": "NC",
+     "name": "NIST_MTC_CRADA_COVER_REV-A.NC",
+     "detail": "Engraving only (1 tool)"
+    },
+    {
+     "kind": "QIF Results",
+     "name": "CoverResults_20_samples.QIF",
+     "detail": "QIF 2.1 \u00b7 20 parts \u00b7 one empty feature reference"
+    }
+   ],
+   "observations": [],
+   "inspected": "Mar 2017 \u00b7 CheckMate, Nikon CMM"
+  }
+ ],
+ "tools": {
+  "T1": {
+   "name": ".093\" flat end mill",
+   "type": "End mill",
+   "dia": 0.093,
+   "feeds": [
+    36,
+    27,
+    21
+   ],
+   "rpms": [
+    12000,
+    9000,
+    6000
+   ],
+   "short": 0.375,
+   "long": 1.375
+  },
+  "T5": {
+   "name": "1/8\" flat end mill",
+   "type": "End mill",
+   "dia": 0.125,
+   "feeds": [
+    36,
+    27,
+    21
+   ],
+   "rpms": [
+    12000,
+    9000,
+    6000
+   ],
+   "short": 0.375,
+   "long": 1.375
+  },
+  "T4": {
+   "name": "1/4\" flat end mill",
+   "type": "End mill",
+   "dia": 0.25,
+   "feeds": [
+    140,
+    110,
+    80
+   ],
+   "rpms": [
+    12000,
+    9000,
+    6000
+   ],
+   "short": 0.5,
+   "long": 1.5
+  },
+  "T3": {
+   "name": "1/2\" flat end mill",
+   "type": "End mill",
+   "dia": 0.5,
+   "feeds": [
+    140,
+    110,
+    80
+   ],
+   "rpms": [
+    12000,
+    9000,
+    6000
+   ],
+   "short": 0.75,
+   "long": 1.75
+  },
+  "T7": {
+   "name": "1/2\" countersink (90\u00b0 spot drill)",
+   "type": "Countersink",
+   "dia": 0.5,
+   "feeds": [
+    2,
+    1.5,
+    1
+   ],
+   "rpms": [
+    1000,
+    750,
+    500
+   ],
+   "short": 1.0,
+   "long": 2.0
+  },
+  "T15": {
+   "name": "3\" face mill",
+   "type": "Face mill",
+   "dia": 3.0,
+   "feeds": [
+    120,
+    90,
+    60
+   ],
+   "rpms": [
+    5000,
+    3750,
+    2000
+   ],
+   "short": null,
+   "long": null
+  },
+  "T23": {
+   "name": "1/8\" engraving tool (spot drill)",
+   "type": "Engraver",
+   "dia": 0.125,
+   "feeds": [
+    40,
+    30,
+    20
+   ],
+   "rpms": [
+    12000,
+    9000,
+    6000
+   ],
+   "short": 0.375,
+   "long": 1.375
+  }
+ },
+ "doe": {
+  "1": {
+   "length": "Short",
+   "speed": "High",
+   "feed": "High"
+  },
+  "2": {
+   "length": "Short",
+   "speed": "High",
+   "feed": "Medium"
+  },
+  "3": {
+   "length": "Short",
+   "speed": "High",
+   "feed": "Low"
+  },
+  "4": {
+   "length": "Short",
+   "speed": "Medium",
+   "feed": "High"
+  },
+  "5": {
+   "length": "Short",
+   "speed": "Medium",
+   "feed": "Medium"
+  },
+  "6": {
+   "length": "Short",
+   "speed": "Medium",
+   "feed": "Low"
+  },
+  "7": {
+   "length": "Short",
+   "speed": "Low",
+   "feed": "High"
+  },
+  "8": {
+   "length": "Short",
+   "speed": "Low",
+   "feed": "Medium"
+  },
+  "9": {
+   "length": "Short",
+   "speed": "Low",
+   "feed": "Low"
+  },
+  "10": {
+   "length": "Long",
+   "speed": "High",
+   "feed": "High"
+  },
+  "11": {
+   "length": "Long",
+   "speed": "High",
+   "feed": "Medium"
+  },
+  "12": {
+   "length": "Long",
+   "speed": "High",
+   "feed": "Low"
+  },
+  "13": {
+   "length": "Long",
+   "speed": "Medium",
+   "feed": "High"
+  },
+  "14": {
+   "length": "Long",
+   "speed": "Medium",
+   "feed": "Medium"
+  },
+  "15": {
+   "length": "Long",
+   "speed": "Medium",
+   "feed": "Low"
+  },
+  "16": {
+   "length": "Long",
+   "speed": "Low",
+   "feed": "High"
+  },
+  "17": {
+   "length": "Long",
+   "speed": "Low",
+   "feed": "Medium"
+  },
+  "18": {
+   "length": "Long",
+   "speed": "Low",
+   "feed": "Low"
+  },
+  "19": {
+   "length": "Operator's choice",
+   "speed": "Operator's choice",
+   "feed": "Operator's choice"
+  },
+  "20": {
+   "length": "Operator's choice",
+   "speed": "Operator's choice",
+   "feed": "Operator's choice"
+  }
+ }
+}

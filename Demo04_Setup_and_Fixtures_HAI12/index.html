@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>HOOPS AI 1.2 - Setup and fixtures</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body data-theme="app">
+    <header>
+      <div class="logo"><img src="./brand/hoops-ai-logo-dark.png" alt="HOOPS AI" class="brandimg"><small>1.2 · demo 04</small></div>
+      <h1>Setup &amp; fixtures: reuse a machining setup on a new part</h1>
+      <span class="badge" id="bdgTheme"></span>
+      <span class="badge ok">Regions: live HOOPS AI 1.2</span>
+      <span class="badge" id="bdgMode">LLM: scripted</span>
+    </header>
+    <div id="pipe"></div>
+    <main>
+      <nav id="steps"></nav>
+      <div class="spl" id="s1" role="separator" aria-orientation="vertical" aria-label="Resize step list" tabindex="0"></div>
+      <section id="center">
+        <div id="vbar">
+          <label class="vchk" title="Keep the target and the similar part seen from the same direction and zoom (relative to each part's size)"><input type="checkbox" id="syncCam" checked> Sync cameras</label>
+          <span class="vhint">Left: the new part · Right: the known part whose machining setup is reused</span>
+        </div>
+        <div id="views">
+          <div class="pane">
+            <div class="pane-title"><span class="badge t">New part</span> <b id="tname">-</b></div>
+            <iframe id="tview" title="Target"></iframe>
+          </div>
+          <div class="pane">
+            <div class="pane-title"><span class="badge src">Known part · with NC setups</span> <b id="sname">-</b> <span id="sscore" class="score"></span></div>
+            <iframe id="sview" title="Similar part"></iframe>
+          </div>
+        </div>
+        <div id="drawer" class="drawer" hidden></div>
+        <div id="tip"></div><div id="insp"></div>
+        <div id="legend"></div>
+      </section>
+      <div class="spl" id="s2" role="separator" aria-orientation="vertical" aria-label="Resize side panel" tabindex="0"></div>
+      <aside id="panel">
+        <div id="status" class="status"></div>
+
+        <section class="stp" data-step="1">
+          <h2>1 · Add the new parts to plan</h2><div class="strip-slot" data-n="1"></div>
+          <div class="how"><b>Outside HAI.</b> Start with the new part. Geometry is enough: no NC program, setup sheet or PMI is needed. Pick an episode, a part from a library, or upload your own CAD file.</div>
+          <div class="card"><h3>Episode</h3>
+            <div class="row wrap" id="episodes">
+              <button class="btn sec" data-act="episode" data-ep="ctc01">NIST CTC 01 ← MTC library</button>
+              <button class="btn sec" data-act="episode" data-ep="ftc06">NIST FTC 06 ← MTC library</button>
+            </div>
+            <div class="note" id="epnote" style="margin-top:6px">An episode picks the new part and the library of parts you already machined.</div>
+          </div>
+          <div class="card"><h3>New part</h3>
+            <label class="fld">From a library <select id="target"></select></label>
+            <label class="fld">Or upload a CAD file <input id="file" type="file" /></label>
+          </div>
+        </section>
+
+        <section class="stp" data-step="2" hidden>
+          <h2>2 · Find source parts</h2><div class="strip-slot" data-n="2"></div>
+          <div class="how"><b>HAI capability 1.</b> HOOPS AI SIGNAL v3 shape search finds the parts you already machined that look like the new one. A part marked <b>NC</b> has known NC programs, so its setups can be reused.</div>
+          <div class="card"><h3>Find similar parts</h3>
+            <div class="row wrap">
+              <label class="fld grow">Search in <select id="lib"></select></label>
+              <label class="fld">Show top <select id="topk"><option>3</option><option selected>5</option><option>8</option></select></label>
+            </div>
+            <div class="row wrap" style="margin-top:6px">
+              <label class="check" title="Hide results that are the target itself in another file or format"><input id="hidecopies" type="checkbox" checked /> Hide copies</label>
+              <label class="fld inline" title="Results scoring at least this against the target count as the target itself">Copy if score ≥ <input id="copycut" type="number" min="0.5" max="1" step="0.01" value="0.80" /></label>
+            </div>
+            <div class="row wrap" style="margin-top:8px">
+              <button id="go" class="btn">Find similar parts</button>
+              <button id="build" class="btn sec" hidden>Index this library</button>
+              <button id="removeLib" class="link" hidden title="Forget this folder (its files are not touched)">Remove folder</button>
+            </div>
+            <section class="addfolder" id="addfolder" hidden>
+              <label class="fld">Folder with your parts (subfolders included) <input id="fpath" type="text" placeholder="C:\Users\...\My demo parts" /></label>
+              <label class="fld">Name in the list <input id="fname" type="text" placeholder="e.g. Brackets demo set" /></label>
+              <label class="fld">Skip subfolders (optional) <input id="fexclude" type="text" placeholder="e.g. archive; old" /></label>
+              <div class="row"><button id="fadd" class="btn sm">Add and index</button><button id="fcancel" class="btn sec sm">Cancel</button></div>
+            </section>
+            <ol id="hits"><li class="empty">Run a search to see results.</li></ol>
+            <p class="note" id="note"></p>
+          </div>
+                    <div class="card" id="setcard"></div>
+        </section>
+
+        <section class="stp" data-step="3" hidden>
+          <h2>3 · Find regions</h2><div class="strip-slot" data-n="3"></div>
+          <div class="how"><b>HAI capability 2.</b> One method for every part: HOOPS AI finds the regions of the new part and of the known part from geometry alone, and pairs them (<code>map_parts</code>; pick faces for <code>map_regions</code>). The known part’s setup regions (from its NC programs) are then placed on its HAI regions by kind and size.</div>
+          <div class="card"><h3>Region mapping</h3>
+            <p class="hint" id="rhint">Pick a similar part, then map its regions onto the target.</p>
+            <button id="map" class="btn" disabled>Map regions</button>
+            <div class="pickbox">
+              <button id="pick" class="btn sec" disabled title="Click faces on the target to add or remove them">Pick faces on target</button>
+              <span id="pickinfo" class="hint"></span>
+              <div class="pickact"><button id="mapsel" class="btn sm" disabled>Map selection to source</button><button id="pickclear" class="link" disabled>Clear</button></div>
+            </div>
+            <div id="rstatus" class="status"></div>
+            <ol id="rlist"></ol>
+            <p class="note" id="rnote"></p>
+          </div>
+        
+          <div class="card" id="bindcard"></div>
+        </section>
+        <section class="stp" data-step="4" hidden></section>
+        
+        
+        <div class="nav" id="nav"></div>
+      </aside>
+    </main>
+    <div id="preview" class="preview" hidden>
+      <div class="pcard" role="dialog" aria-modal="true" aria-labelledby="ptitle">
+        <div class="phead"><b id="ptitle"></b><span id="pscore" class="sc"></span><button id="pclose" class="link" aria-label="Close">✕</button></div>
+        <img id="pimg" alt="" />
+        <div class="psub" id="psub"></div>
+        <div class="pact"><button id="pload" class="btn">Load in viewer</button><button id="pnext" class="btn sec">Next ›</button></div>
+      </div>
+    </div>
+    <div class="toast" id="toast"></div>
+    <input type="file" id="pickjson" accept=".json,application/json" style="display:none">
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
