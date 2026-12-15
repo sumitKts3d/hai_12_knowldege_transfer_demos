@@ -25,3 +25,6 @@ __pycache__/
 *.pyc
 .DS_Store
 Thumbs.db
+
+# files moved aside for deletion (rm is not available in the Claude workspace)
+**/_to_delete/
