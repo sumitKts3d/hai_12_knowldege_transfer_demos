@@ -88,7 +88,9 @@ export function stepUnitMm(file) {
 // The QIF of a part: an explicit link (config qifLinks), a QIF next to the CAD file with the same stem, or for NIST test
 // parts the product QIF in qifRoot that carries the same test-case token (ctc_02, ftc_07, stc_07...; not _Plan/_Results).
 export function qifFor(file, { links = {}, roots = [] } = {}) {
-  const key = Object.keys(links).find((k) => path.resolve(k).toLowerCase() === path.resolve(file).toLowerCase());
+  // a link is keyed by the CAD file's full path, or by its file name alone (the same part in any folder)
+  const key = Object.keys(links).find((k) => path.resolve(k).toLowerCase() === path.resolve(file).toLowerCase())
+    || Object.keys(links).find((k) => !/[\\/]/.test(k) && k.toLowerCase() === path.basename(file).toLowerCase());
   if (key && fs.existsSync(links[key])) return links[key];
   const dir = path.dirname(file), stem = path.basename(file).replace(/\.[^.]+$/, '').toLowerCase();
   try { const same = fs.readdirSync(dir).find((n) => /\.qif$/i.test(n) && n.replace(/\.[^.]+$/, '').toLowerCase() === stem); if (same) return path.join(dir, same); } catch { /* none */ }

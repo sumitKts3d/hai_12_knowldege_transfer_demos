@@ -6,5 +6,8 @@
   "port": 3302,
   "dataDir": "../Demo01_Shape_and_Region_mapping_HAI12/data",
   "qifRoot": "C:\\path\\to\\NIST-PMI-STEP-Files\\Data For Demo",
-  "boxFolder": "C:\\path\\to\\Inpsection demo data\\box"
+  "boxFolder": "C:\\path\\to\\Inpsection demo data\\box",
+  "qifLinks": {
+    "nist_mtc_crada_box_rev-A.stp": "C:\\path\\to\\BoxResults_19_samples_QIF3.QIF"
+  }
 }
