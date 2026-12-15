@@ -558,26 +558,24 @@ function renderOntSwitch() {
   $('ontHint').textContent = ONTO.connected ? (ONTO.ont ? 'regions read through “' + (ONTO.lib?.name || '') + '”' : 'HAI regions and pairs only') : 'the ontology switch works from step 4 (Ontology Connector)';
 }
 $('ontSw').addEventListener('change', () => { if (!ONTO.connected) return renderOntSwitch(); ONTO.ont = $('ontSw').checked; ONTO.hlConcept = null; renderAll(); });
-// camera sync: on by default; each viewer sends its camera relative to its own part, the shell forwards it
+// camera sync: on by default; each viewer sends its camera relative to its own part, the shell forwards it.
+// "Align by part shape": both viewers express the camera in their part's own frame (longest side, middle side, normal),
+// so parts modelled in different file orientations still line up. "Axis triad": the HVW triad of each part's file axes.
+const camOpts = () => ({ on: $('syncCam').checked, align: $('alignCam').checked });
+async function resync() {
+  if ($('syncCam').checked && frames.tview.ready && frames.sview.ready) { const c = await tell('tview', { cmd: 'camState' }); if (c) await tell('sview', { cmd: 'syncCam', cam: c }); }
+}
 async function syncViewer(k) {
-  const on = $('syncCam').checked;
-  await tell(k, { cmd: 'sync', on });
+  await tell(k, { cmd: 'sync', ...camOpts() });
+  await tell(k, { cmd: 'triad', on: $('triad').checked });
   const o = k === 'tview' ? 'sview' : 'tview';
-  if (on && frames[o].ready) { const c = await tell(o, { cmd: 'camState' }); if (c) await tell(k, { cmd: 'syncCam', cam: c }); } // a new model takes the other's view
+  if ($('syncCam').checked && frames[o].ready) { const c = await tell(o, { cmd: 'camState' }); if (c) await tell(k, { cmd: 'syncCam', cam: c }); }
 }
-$('syncCam').addEventListener('change', async () => {
-  const on = $('syncCam').checked;
-  await Promise.all(['tview', 'sview'].filter((k) => frames[k].ready).map((k) => tell(k, { cmd: 'sync', on })));
-  if (on && frames.tview.ready && frames.sview.ready) { const c = await tell('tview', { cmd: 'camState' }); if (c) await tell('sview', { cmd: 'syncCam', cam: c }); }
+for (const id of ['syncCam', 'alignCam']) $(id).addEventListener('change', async () => {
+  await Promise.all(['tview', 'sview'].filter((k) => frames[k].ready).map((k) => tell(k, { cmd: 'sync', ...camOpts() })));
+  await resync();
 });
-function renderPanel() {
-  const n = ONTO.step, el = document.querySelector('section.stp[data-step="' + n + '"]');
-  if (n < 3) return applyFolds();
-  const keep = $('panel').scrollTop;
-  el.innerHTML = [null, null, null, panel3, panel4, panel5, panel6][n]();
-  applyFolds();
-  $('panel').scrollTop = keep;
-}
+$('triad').addEventListener('change', () => Promise.all(['tview', 'sview'].filter((k) => frames[k].ready).map((k) => tell(k, { cmd: 'triad', on: $('triad').checked }))));
 // collapsible cards: click a card title to fold it; folded cards stay folded when the panel is drawn again
 const FOLDED = new Set();
 const cardKey = (c) => (c.closest('section.stp')?.dataset.step || '') + '|' + (c.querySelector(':scope > h3')?.textContent || '').replace(/\d+/g, '#').trim();

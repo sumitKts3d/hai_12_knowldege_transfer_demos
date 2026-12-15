@@ -533,18 +533,24 @@ function renderPanel() {
   if (n === 4) { const keep = $('panel').scrollTop; document.querySelector('section.stp[data-step="4"]').innerHTML = panel4(); $('panel').scrollTop = keep; }
   applyFolds();
 }
-// camera sync: on by default; each viewer sends its camera relative to its own part, the shell forwards it
-async function syncViewer(k) {
-  const on = $('syncCam').checked;
-  await tell(k, { cmd: 'sync', on });
-  const o = k === 'tview' ? 'sview' : 'tview';
-  if (on && frames[o].ready) { const c = await tell(o, { cmd: 'camState' }); if (c) await tell(k, { cmd: 'syncCam', cam: c }); }
+// camera sync: on by default; each viewer sends its camera relative to its own part, the shell forwards it.
+// "Align by part shape": both viewers express the camera in their part's own frame (longest side, middle side, normal),
+// so parts modelled in different file orientations still line up. "Axis triad": the HVW triad of each part's file axes.
+const camOpts = () => ({ on: $('syncCam').checked, align: $('alignCam').checked });
+async function resync() {
+  if ($('syncCam').checked && frames.tview.ready && frames.sview.ready) { const c = await tell('tview', { cmd: 'camState' }); if (c) await tell('sview', { cmd: 'syncCam', cam: c }); }
 }
-$('syncCam').addEventListener('change', async () => {
-  const on = $('syncCam').checked;
-  await Promise.all(['tview', 'sview'].filter((k) => frames[k].ready).map((k) => tell(k, { cmd: 'sync', on })));
-  if (on && frames.tview.ready && frames.sview.ready) { const c = await tell('tview', { cmd: 'camState' }); if (c) await tell('sview', { cmd: 'syncCam', cam: c }); }
+async function syncViewer(k) {
+  await tell(k, { cmd: 'sync', ...camOpts() });
+  await tell(k, { cmd: 'triad', on: $('triad').checked });
+  const o = k === 'tview' ? 'sview' : 'tview';
+  if ($('syncCam').checked && frames[o].ready) { const c = await tell(o, { cmd: 'camState' }); if (c) await tell(k, { cmd: 'syncCam', cam: c }); }
+}
+for (const id of ['syncCam', 'alignCam']) $(id).addEventListener('change', async () => {
+  await Promise.all(['tview', 'sview'].filter((k) => frames[k].ready).map((k) => tell(k, { cmd: 'sync', ...camOpts() })));
+  await resync();
 });
+$('triad').addEventListener('change', () => Promise.all(['tview', 'sview'].filter((k) => frames[k].ready).map((k) => tell(k, { cmd: 'triad', on: $('triad').checked }))));
 // collapsible cards and the foldable step list (as Demo 02)
 const FOLDED = new Set();
 const cardKey = (c) => (c.closest('section.stp')?.dataset.step || '') + '|' + (c.querySelector(':scope > h3')?.textContent || '').replace(/\d+/g, '#').trim();

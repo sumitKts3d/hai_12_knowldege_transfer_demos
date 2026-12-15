@@ -70,7 +70,10 @@ def describe(part, faces):
     return {"faces": faces, "kinds": text, "area": round(float(areas.sum()), 2),
             "view": {"center": [round(float(c), 4) for c in center],
                      "normal": [round(float(c) / nlen, 4) for c in nrm] if nlen > 0.2 else None,
-                     "size": round(max(size, 1e-3), 4)}}
+                     "size": round(max(size, 1e-3), 4),
+                     # the part's diagonal in the same (file) units: the viewer may show the part in other units (an inch
+                     # STEP file is shown in mm), so it scales center and size by its own diagonal / this one
+                     "diag": round(float(getattr(part, "diagonal", 0) or 0), 6)}}
 
 
 class Hai:

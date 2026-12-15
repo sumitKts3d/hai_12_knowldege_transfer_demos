@@ -76,6 +76,10 @@ async function handle(d) {
     return { picking };
   }
   if (d.cmd === 'pickClear') { await clearPicks(); return { faces: [] }; }
+  if (d.cmd === 'sync') { syncOn = !!d.on; if (d.align != null) alignOn = !!d.align; return { sync: syncOn, align: alignOn }; }
+  if (d.cmd === 'triad') { await ready; const t = v.viewer.view.axisTriad; d.on ? await t.enable() : await t.disable(); return { triad: t.getEnabled() }; }
+  if (d.cmd === 'camState') { await ready; return relCam(); }
+  if (d.cmd === 'syncCam') { await ready; await applyRelCam(d.cam); return { ok: true }; }
   return null;
 }
 window.regionApi = handle;
@@ -95,6 +99,8 @@ if (!model) {
   v.addEventListener('hwvModelStructureReady', () => {
     applyPmi();
     msg.remove();
+    // the HVW axis triad (file axes of this part), lower right
+    try { const t = v.viewer.view.axisTriad; t.setAnchor(2 /* OverlayAnchor.LowerRightCorner */).then(() => t.enable()); } catch (e) { console.warn('axis triad', e); }
     console.log('[codecraft] model ready: ' + model);
     parent.postMessage({ viewerReady: true, model }, location.origin);
   });
@@ -150,9 +156,22 @@ async function checkKinds(haiKinds, body) {
 }
 
 // ---- camera: look at one region (view = {center, normal|null, size}), or the whole part (view = null) ------------
+// HOOPS AI gives a region's centre and size in the units of the CAD file; the viewer shows the part in its own units
+// (an inch STEP file is shown in mm). The ratio of the two diagonals of the part gives the scale (snapped to a known
+// unit ratio when it is one).
+async function toViewer(view) {
+  const b = await v.viewer.model.getModelBounding(true, false);
+  const d = Math.hypot(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z);
+  let k = d / view.diag;
+  for (const c of [1, 25.4, 1 / 25.4, 10, 0.1, 1000, 0.001]) if (Math.abs(k / c - 1) < 0.05) { k = c; break; }
+  return k === 1 ? view : { ...view, center: view.center.map((x) => x * k), size: view.size * k };
+}
 async function look(view) {
   await ready;
+  muteUntil = Date.now() + 900; // a focus move is set on both viewers by the shell: do not echo it
   const hwv = v.viewer;
+  if (view && view.diag > 0) view = await toViewer(view);
+  anchor = view ? { c: view.center, d: view.size * 8 || 1 } : null; // camera sync turns around the focused region
   if (!view) { await hwv.view.fitWorld(400); return; }
   const cam = hwv.view.getCamera();
   const P = cam.getPosition().constructor;
@@ -223,3 +242,51 @@ function onSelection() {
   reportPicks();
 }
 if (v) v.addEventListener('hwvSelectionArray', onSelection);
+
+
+// ---- camera sync (shell option "Sync cameras"): the camera is sent relative to this part's bounding box (direction,
+// up, target offset and zoom in units of the part's diagonal), so parts of different size and position line up.
+// With "Align by part shape" (alignOn) the camera is also expressed in the part's own frame instead of the file axes:
+// x' = the longest side of the bounding box, y' = the middle one, z' = x' × y' (the thin side for a plate). Two parts
+// modelled in different file orientations (a plate drawn in XY, another in YZ) are then seen the same way.
+// While a region pair is focused (look(view)), the camera is sent relative to that region (its centre, and a length of
+// 8 × its size) instead of the whole part, so orbiting around a region on one part orbits around its pair on the other.
+let syncOn = false, alignOn = true, muteUntil = 0, box = null, camQueued = false, anchor = null;
+const frameOf = (B) => anchor || B;
+async function partBox() {
+  if (box) return box;
+  const b = await v.viewer.model.getModelBounding(true, false);
+  const c = [(b.min.x + b.max.x) / 2, (b.min.y + b.max.y) / 2, (b.min.z + b.max.z) / 2];
+  const ext = [b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z];
+  const ord = [0, 1, 2].sort((i, j) => ext[j] - ext[i]);
+  const e = (i) => [0, 1, 2].map((k) => (k === i ? 1 : 0));
+  const X = e(ord[0]), Y = e(ord[1]), Z = [X[1] * Y[2] - X[2] * Y[1], X[2] * Y[0] - X[0] * Y[2], X[0] * Y[1] - X[1] * Y[0]];
+  box = { c, d: Math.hypot(...ext) || 1, R: [X, Y, Z] };
+  return box;
+}
+// world vector -> part frame, and back (R is orthonormal: its transpose is its inverse)
+const toPart = (B, w) => (alignOn ? B.R.map((r) => r[0] * w[0] + r[1] * w[1] + r[2] * w[2]) : w);
+const fromPart = (B, q) => (alignOn ? [0, 1, 2].map((k) => B.R[0][k] * q[0] + B.R[1][k] * q[1] + B.R[2][k] * q[2]) : q);
+async function relCam() {
+  const B = await partBox(), F = frameOf(B), cam = v.viewer.view.getCamera(), p = cam.getPosition(), t = cam.getTarget(), u = cam.getUp();
+  return { dir: toPart(B, [(p.x - t.x) / F.d, (p.y - t.y) / F.d, (p.z - t.z) / F.d]), toff: toPart(B, [(t.x - F.c[0]) / F.d, (t.y - F.c[1]) / F.d, (t.z - F.c[2]) / F.d]),
+    up: toPart(B, [u.x, u.y, u.z]), w: cam.getWidth() / F.d, h: cam.getHeight() / F.d };
+}
+async function applyRelCam(r) {
+  if (!r) return;
+  const B = await partBox(), cam = v.viewer.view.getCamera(), P = cam.getPosition().constructor;
+  const F = frameOf(B), off = fromPart(B, r.toff), dir = fromPart(B, r.dir), up = fromPart(B, r.up);
+  const t = [0, 1, 2].map((i) => F.c[i] + off[i] * F.d);
+  muteUntil = Date.now() + 150; // the camera callback fires for this change too: do not send it back
+  cam.setTarget(new P(t[0], t[1], t[2]));
+  cam.setPosition(new P(t[0] + dir[0] * F.d, t[1] + dir[1] * F.d, t[2] + dir[2] * F.d));
+  cam.setUp(new P(up[0], up[1], up[2]));
+  cam.setWidth(r.w * F.d); cam.setHeight(r.h * F.d);
+  await v.viewer.view.setCamera(cam, 0);
+}
+function onCamera() {
+  if (!syncOn || Date.now() < muteUntil || camQueued) return;
+  camQueued = true;
+  requestAnimationFrame(async () => { camQueued = false; if (Date.now() < muteUntil) return; parent.postMessage({ cam: await relCam() }, location.origin); });
+}
+if (v) ready.then(() => { try { v.viewer.setCallbacks({ camera: onCamera }); } catch (e) { console.warn('camera callback', e); } });

@@ -14,6 +14,8 @@ window.addEventListener('message', (e) => {
   for (const [k, f] of Object.entries(frames)) {
     if ($(k).contentWindow !== e.source) continue;
     if (e.data?.viewerReady) { f.ready = true; f.waiters.splice(0).forEach((w) => w()); }
+    if (e.data?.viewerReady) syncViewer(k);
+    if (e.data?.cam && $('syncCam').checked) { const o = k === 'tview' ? 'sview' : 'tview'; if (frames[o].ready) tell(o, { cmd: 'syncCam', cam: e.data.cam }); }
     if (e.data?.picks && k === 'tview') onPicks(e.data.picks);
     if (e.data?.reqId && pendingReq[e.data.reqId]) { pendingReq[e.data.reqId](e.data.result); delete pendingReq[e.data.reqId]; }
   }
@@ -24,6 +26,25 @@ async function tell(k, msg) {
   const reqId = Math.random().toString(36).slice(2);
   return new Promise((r) => { pendingReq[reqId] = r; $(k).contentWindow.postMessage({ ...msg, reqId }, location.origin); });
 }
+
+// ---- camera sync between the two viewers: on by default; each viewer sends its camera relative to its own part, the shell forwards it.
+// "Align by part shape": both viewers express the camera in their part's own frame (longest side, middle side, normal),
+// so parts modelled in different file orientations still line up. "Axis triad": the HVW triad of each part's file axes.
+const camOpts = () => ({ on: $('syncCam').checked, align: $('alignCam').checked });
+async function resync() {
+  if ($('syncCam').checked && frames.tview.ready && frames.sview.ready) { const c = await tell('tview', { cmd: 'camState' }); if (c) await tell('sview', { cmd: 'syncCam', cam: c }); }
+}
+async function syncViewer(k) {
+  await tell(k, { cmd: 'sync', ...camOpts() });
+  await tell(k, { cmd: 'triad', on: $('triad').checked });
+  const o = k === 'tview' ? 'sview' : 'tview';
+  if ($('syncCam').checked && frames[o].ready) { const c = await tell(o, { cmd: 'camState' }); if (c) await tell(k, { cmd: 'syncCam', cam: c }); }
+}
+for (const id of ['syncCam', 'alignCam']) $(id).addEventListener('change', async () => {
+  await Promise.all(['tview', 'sview'].filter((k) => frames[k].ready).map((k) => tell(k, { cmd: 'sync', ...camOpts() })));
+  await resync();
+});
+$('triad').addEventListener('change', () => Promise.all(['tview', 'sview'].filter((k) => frames[k].ready).map((k) => tell(k, { cmd: 'triad', on: $('triad').checked }))));
 
 function show(frame, nameEl, part) {
   frames[frame].ready = false;
