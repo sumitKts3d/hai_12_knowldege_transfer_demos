@@ -1,0 +1,75 @@
+{
+ "schema": "hai.ontology-library/0.1",
+ "id": "inspection-planning",
+ "name": "Inspection planning",
+ "process": "inspection",
+ "version": "0.1",
+ "description": "Features seen through their PMI: size, position, form and datum. No machining vocabulary.",
+ "concepts": {
+  "DatumFeature": {
+   "label": "Datum feature",
+   "desc": "Named as datum A, B or C",
+   "basis": "PMI",
+   "where": [
+    {
+     "has_datum": true
+    }
+   ]
+  },
+  "SizeToleranced": {
+   "label": "Size-toleranced feature",
+   "desc": "Carries a diameter or size tolerance",
+   "basis": "PMI",
+   "where": [
+    {
+     "has_pmi": "Diameter"
+    }
+   ]
+  },
+  "PositionToleranced": {
+   "label": "Position-toleranced feature",
+   "desc": "Carries a position tolerance to a datum frame",
+   "basis": "PMI",
+   "where": [
+    {
+     "has_pmi": "Position"
+    }
+   ]
+  },
+  "FormToleranced": {
+   "label": "Form-toleranced feature",
+   "desc": "Carries a flatness or perpendicularity tolerance",
+   "basis": "PMI",
+   "where": [
+    {
+     "any": [
+      {
+       "has_pmi": "Flatness"
+      },
+      {
+       "has_pmi": "Perpendicularity"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "measures": {
+  "tolerance_band": {
+   "label": "Size tolerance band",
+   "unit": "mm",
+   "path": "pmi.chars.0.band"
+  },
+  "position_tol": {
+   "label": "Position tolerance",
+   "unit": "mm",
+   "path": "pmi.chars.0.tol"
+  },
+  "datum_count": {
+   "label": "Datums in the reference frame",
+   "unit": "",
+   "path": "pmi.chars.0.drf.length"
+  }
+ },
+ "variables": {}
+}

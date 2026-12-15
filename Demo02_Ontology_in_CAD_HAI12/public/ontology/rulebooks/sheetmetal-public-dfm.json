@@ -1,0 +1,224 @@
+{
+ "schema": "hai.rulebook/0.1",
+ "id": "sheetmetal-public-dfm",
+ "name": "Sheet metal · public DFM guides",
+ "process": "sheet metal",
+ "description": "Eight rules paraphrased from public sheet-metal guides. Several were read from search snippets only.",
+ "rules": [
+  {
+   "id": "A1",
+   "title": "Minimum flange length",
+   "clause": "A flange should be at least four times the sheet thickness; three times is the absolute floor.",
+   "source": {
+    "name": "Fictiv sheet-metal specifications",
+    "url": "https://blog.fictiv.com/specifications/sheet-metal",
+    "quality": "vendor guide",
+    "read": "search snippet, re-verify on the page"
+   },
+   "saved_llm_answer": {
+    "targets": [
+     "Flange"
+    ],
+    "measure": "flat_length",
+    "cmp": ">=",
+    "limit": "4*T",
+    "warn_limit": "3*T",
+    "confidence": 0.93,
+    "rationale": "A multiple of thickness for flange length. Maps to the Flange concept."
+   }
+  },
+  {
+   "id": "A2",
+   "title": "Minimum hole size",
+   "clause": "A hole should be no smaller than the sheet thickness, and never under 0.031 in.",
+   "source": {
+    "name": "Fictiv sheet-metal specifications",
+    "url": "https://blog.fictiv.com/specifications/sheet-metal",
+    "quality": "vendor guide",
+    "read": "search snippet, re-verify on the page"
+   },
+   "saved_llm_answer": {
+    "targets": [
+     "Hole",
+     "Slot",
+     "RectCutout"
+    ],
+    "measure": "min_feature_size",
+    "cmp": ">=",
+    "limit": "max(T,0.787)",
+    "confidence": 0.88,
+    "rationale": "Hole diameter, slot width and the short side of a rectangle all act as the smallest cut dimension."
+   }
+  },
+  {
+   "id": "A3",
+   "title": "Relief width",
+   "clause": "The relief at the end of a bend should be at least the sheet thickness wide (or 0.030 in., whichever is larger).",
+   "source": {
+    "name": "Fictiv sheet-metal specifications",
+    "url": "https://blog.fictiv.com/specifications/sheet-metal",
+    "quality": "vendor guide",
+    "read": "search snippet, re-verify on the page"
+   },
+   "saved_llm_answer": {
+    "targets": [
+     "Relief"
+    ],
+    "measure": "relief_width",
+    "cmp": ">=",
+    "limit": "max(T,0.762)",
+    "confidence": 0.9,
+    "rationale": "Width is measured along the bend line."
+   }
+  },
+  {
+   "id": "A4",
+   "title": "Relief depth",
+   "clause": "The relief should reach at least one and a half times the sheet thickness.",
+   "source": {
+    "name": "Fictiv sheet-metal specifications",
+    "url": "https://blog.fictiv.com/specifications/sheet-metal",
+    "quality": "vendor guide",
+    "read": "search snippet, re-verify on the page"
+   },
+   "saved_llm_answer": {
+    "targets": [
+     "Relief"
+    ],
+    "measure": "relief_depth_past_tangent",
+    "cmp": ">=",
+    "limit": "1.5*T",
+    "confidence": 0.55,
+    "rationale": "The clause does not say where depth is measured from. Past the bend tangent is one reading; the whole notch depth is another. Low confidence: a person should confirm."
+   }
+  },
+  {
+   "id": "A5",
+   "title": "Minimum bend radius",
+   "clause": "Inside bend radius should be at least the sheet thickness and not under 1 mm.",
+   "source": {
+    "name": "Robu.in sheet-metal design basics",
+    "url": "https://robu.in/sheet-metal-design-basics-in-2021-complete-list-of-things-that-you-must-know/",
+    "quality": "blog",
+    "read": "search snippet"
+   },
+   "saved_llm_answer": {
+    "targets": [
+     "Bend"
+    ],
+    "measure": "inner_radius",
+    "cmp": ">=",
+    "limit": "max(T,1)",
+    "confidence": 0.9,
+    "rationale": "Direct property of the Bend concept."
+   }
+  },
+  {
+   "id": "A6",
+   "title": "Hole to bend distance",
+   "clause": "A hole under 1 in. needs 2T plus the bend radius from a bend; a slot or larger opening needs 2.5T plus the radius.",
+   "source": {
+    "name": "Sheet Metal Design Handbook, Forming Basics (Scribd copy)",
+    "url": "https://www.scribd.com/document/553333631/189641",
+    "quality": "secondary",
+    "read": "search snippet"
+   },
+   "saved_llm_answer": {
+    "targets": [
+     "Hole",
+     "Slot",
+     "RectCutout"
+    ],
+    "measure": "dist_to_bend",
+    "cmp": ">=",
+    "limit": "2*T+R",
+    "limit_by_concept": {
+     "Hole": "2*T+R",
+     "Slot": "2.5*T+R",
+     "RectCutout": "2.5*T+R"
+    },
+    "overrides": [
+     {
+      "concept": "HardwareHole",
+      "from": [
+       "warn",
+       "fail"
+      ],
+      "status": "needs_info",
+      "note": "Hole receives hardware: the limit comes from the hardware datasheet, which is not in this rulebook."
+     }
+    ],
+    "confidence": 0.82,
+    "rationale": "Two limits by feature kind. Needs the radius R of the nearest bend. Hardware holes follow the hardware datasheet instead."
+   }
+  },
+  {
+   "id": "A7",
+   "title": "Hole to edge distance",
+   "clause": "The material between a hole and the trimmed edge should be at least twice the sheet thickness.",
+   "source": {
+    "name": "Sheet-metal design slides (SlideShare)",
+    "url": "https://www.slideshare.net/slideshow/sheetmetal-design/255132080",
+    "quality": "secondary",
+    "read": "search snippet"
+   },
+   "saved_llm_answer": {
+    "targets": [
+     "Hole",
+     "Slot",
+     "RectCutout"
+    ],
+    "measure": "dist_to_edge",
+    "cmp": ">=",
+    "limit": "2*T",
+    "overrides": [
+     {
+      "concept": "HardwareHole",
+      "from": [
+       "warn",
+       "fail"
+      ],
+      "status": "needs_info",
+      "note": "Hole receives hardware: the limit comes from the hardware datasheet, which is not in this rulebook."
+     }
+    ],
+    "confidence": 0.85,
+    "rationale": "Edge distance is a relation between a cut and a free edge."
+   }
+  },
+  {
+   "id": "A8",
+   "title": "Hole to hole distance",
+   "clause": "The web between two holes should be at least twice the sheet thickness.",
+   "source": {
+    "name": "Sheet-metal design slides (SlideShare)",
+    "url": "https://www.slideshare.net/slideshow/sheetmetal-design/255132080",
+    "quality": "secondary",
+    "read": "search snippet"
+   },
+   "saved_llm_answer": {
+    "targets": [
+     "Hole",
+     "Slot",
+     "RectCutout"
+    ],
+    "measure": "dist_to_cutout",
+    "cmp": ">=",
+    "limit": "2*T",
+    "overrides": [
+     {
+      "concept": "HardwareHole",
+      "from": [
+       "warn",
+       "fail"
+      ],
+      "status": "needs_info",
+      "note": "Hole receives hardware: the limit comes from the hardware datasheet, which is not in this rulebook."
+     }
+    ],
+    "confidence": 0.85,
+    "rationale": "Relation between two cuts."
+   }
+  }
+ ]
+}

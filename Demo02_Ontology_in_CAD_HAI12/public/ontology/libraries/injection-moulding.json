@@ -1,0 +1,76 @@
+{
+ "schema": "hai.ontology-library/0.1",
+ "id": "injection-moulding",
+ "name": "Injection moulding",
+ "process": "injection moulding",
+ "version": "0.1",
+ "description": "Sample vocabulary. No demo part carries these regions yet; it shows the format, and what a library for a new process looks like.",
+ "concepts": {
+  "MouldedFace": {
+   "label": "Moulded face",
+   "desc": "Face that has to release from the mould",
+   "from": [
+    "face"
+   ]
+  },
+  "Wall": {
+   "label": "Wall",
+   "desc": "Thin wall of the moulded part",
+   "from": [
+    "wall"
+   ]
+  },
+  "Rib": {
+   "label": "Rib",
+   "desc": "Stiffening rib",
+   "from": [
+    "rib"
+   ]
+  },
+  "Boss": {
+   "label": "Boss",
+   "desc": "Screw or locating boss",
+   "from": [
+    "boss"
+   ]
+  },
+  "Hole": {
+   "label": "Hole",
+   "desc": "Round hole",
+   "from": [
+    "hole"
+   ]
+  },
+  "Undercut": {
+   "label": "Undercut",
+   "desc": "Feature that blocks the mould from opening",
+   "from": [
+    "undercut"
+   ]
+  }
+ },
+ "measures": {
+  "draft_angle": {
+   "label": "Draft angle",
+   "unit": "deg",
+   "path": "params.draft_deg"
+  },
+  "wall_thickness": {
+   "label": "Wall thickness",
+   "unit": "mm",
+   "path": "params.thickness"
+  },
+  "rib_thickness": {
+   "label": "Rib thickness",
+   "unit": "mm",
+   "path": "params.thickness"
+  },
+  "boss_wall": {
+   "label": "Boss wall thickness",
+   "unit": "mm",
+   "path": "params.wall"
+  }
+ },
+ "variables": {},
+ "note": "sample, no model yet"
+}

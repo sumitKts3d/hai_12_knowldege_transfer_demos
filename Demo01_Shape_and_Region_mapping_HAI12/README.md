@@ -31,6 +31,7 @@ Region matching results are approximate geometric candidates, not verified manuf
 ### Region legend
 - **Pairs:** one row per region pair, best score first, showing the HOOPS AI `score` (not `native_score`).
 - **Unmatched regions:** regions with no counterpart are listed in grey.
+- **Picked selections join the map:** each *Map selection to source* adds S1, S2… after the bulk regions R1, R2…; × removes one selection. Re-running *Map regions* replaces only the R regions.
 - **Focus:** clicking a pair dims the other regions and turns both cameras towards it, using the region centre and outward normal from HOOPS AI.
 - **Face-numbering check:** each mapping checks that HOOPS AI and the viewer number faces the same way. The surface kind of every face must match, and a warning appears if it does not.
 

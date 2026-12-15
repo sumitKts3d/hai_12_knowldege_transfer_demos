@@ -1,0 +1,176 @@
+{
+ "schema": "hai.rulebook/0.1",
+ "id": "machining-public-dfm",
+ "name": "Machining · public DFM guides",
+ "process": "machining",
+ "description": "Six rules paraphrased from public CNC milling guides. Several clauses were read from search snippets only.",
+ "rules": [
+  {
+   "id": "A1",
+   "title": "Inner corner radius against depth",
+   "clause": "Give inside vertical corners a radius of at least one third of the cavity depth. Tools are cylindrical, so a corner is never sharper than the tool radius. A smaller radius forces a smaller, slower tool; about one eighth is still feasible.",
+   "source": {
+    "name": "Hubs, How to design parts for CNC machining",
+    "url": "https://www.hubs.com/knowledge-base/how-design-parts-cnc-machining/",
+    "quality": "vendor guide",
+    "read": "search snippet"
+   },
+   "saved_llm_answer": {
+    "targets": [
+     "InnerCorner"
+    ],
+    "measure": "corner_radius",
+    "cmp": ">=",
+    "limit": "depth/3",
+    "warn_limit": "depth/8",
+    "overrides": [
+     {
+      "concept": "MateCorner",
+      "from": [
+       "warn",
+       "fail"
+      ],
+      "status": "needs_info",
+      "note": "Corner of a feature positioned from the datum frame. The tool may limit the radius; only the expert knows whether the mating part tolerates it."
+     },
+     {
+      "concept": "FreeCorner",
+      "from": [
+       "warn"
+      ],
+      "status": "pass",
+      "note": "Free corner: no tolerance on it and nothing mates with it, so the feasible reading holds."
+     }
+    ],
+    "confidence": 0.9,
+    "rationale": "Applies to every concave vertical arc. The limit scales with that corner's depth. The one-eighth floor is the warning line."
+   }
+  },
+  {
+   "id": "A2",
+   "title": "Cavity depth against width",
+   "clause": "A cavity or tall feature should be no more than about four times as deep as it is wide, to limit tool deflection and chatter.",
+   "source": {
+    "name": "3ERP, Design guidelines for CNC milled parts",
+    "url": "https://www.3erp.com/design-tips/design-guidelines-for-cnc-milled-parts/",
+    "quality": "vendor guide",
+    "read": "search snippet"
+   },
+   "saved_llm_answer": {
+    "targets": [
+     "Slot",
+     "Window",
+     "Boss"
+    ],
+    "measure": "depth",
+    "cmp": "<=",
+    "limit": "4*w",
+    "confidence": 0.86,
+    "rationale": "Upper bound, so the comparison is flipped. Width is the smaller plan dimension."
+   }
+  },
+  {
+   "id": "A3",
+   "title": "Minimum wall",
+   "clause": "Keep walls at least 0.8 mm thick in metals (0.5 mm is feasible case by case).",
+   "source": {
+    "name": "Hubs, How to design parts for CNC machining",
+    "url": "https://www.hubs.com/knowledge-base/how-design-parts-cnc-machining/",
+    "quality": "vendor guide",
+    "read": "search snippet"
+   },
+   "saved_llm_answer": {
+    "targets": [
+     "Hole",
+     "Slot",
+     "Window"
+    ],
+    "measure": "min_wall",
+    "cmp": ">=",
+    "limit": "0.8",
+    "warn_limit": "0.5",
+    "confidence": 0.88,
+    "rationale": "HAI reports the distance from each cut to its nearest edge or other cut."
+   }
+  },
+  {
+   "id": "A4",
+   "title": "Blind hole depth",
+   "clause": "Holes larger than about 0.5 in. are limited to roughly four times their diameter in depth.",
+   "source": {
+    "name": "SendCutSend, CNC machining design guidelines",
+    "url": "https://sendcutsend.com/guidelines/cnc-machining/",
+    "quality": "vendor guide",
+    "read": "search snippet"
+   },
+   "saved_llm_answer": {
+    "targets": [
+     "BlindHole"
+    ],
+    "measure": "depth",
+    "cmp": "<=",
+    "limit": "4*d",
+    "confidence": 0.84,
+    "rationale": "Only blind holes: the bottom is closed."
+   }
+  },
+  {
+   "id": "A5",
+   "title": "Smallest inner radius for the material",
+   "clause": "The smallest practical internal radius is about 0.5 mm in aluminium and 1 mm in steel.",
+   "source": {
+    "name": "Misumi (meviy), CNC design for manufacturability",
+    "url": "https://de.meviy.misumi-ec.com/info/en/?p=31232",
+    "quality": "secondary",
+    "read": "search snippet"
+   },
+   "saved_llm_answer": {
+    "targets": [
+     "InnerCorner",
+     "Engraving"
+    ],
+    "exclude": [
+     "Cosmetic"
+    ],
+    "measure": "corner_radius",
+    "cmp": ">=",
+    "limit": "mat_r",
+    "confidence": 0.78,
+    "rationale": "The limit depends on the material, which a STEP file does not carry, so it is an input. Cosmetic text is excluded when the vocabulary knows what cosmetic is.",
+    "inputs": [
+     {
+      "id": "mat_r",
+      "label": "Smallest inner radius for the material (mm)",
+      "help": "Aluminium 0.5, steel 1.0",
+      "default": 0.5
+     }
+    ]
+   }
+  },
+  {
+   "id": "A6",
+   "title": "Reachable along the main tool axis",
+   "clause": "A surface the tool cannot reach cannot be machined. Features off the main axis need a separate setup, or a 4- or 5-axis machine.",
+   "source": {
+    "name": "Hubs, How to design parts for CNC machining",
+    "url": "https://www.hubs.com/knowledge-base/how-design-parts-cnc-machining/",
+    "quality": "vendor guide",
+    "read": "search snippet"
+   },
+   "saved_llm_answer": {
+    "targets": [
+     "Hole",
+     "Slot",
+     "Window",
+     "Engraving"
+    ],
+    "measure": "access_alignment",
+    "cmp": ">=",
+    "limit": "1",
+    "on_fail": "warn",
+    "confidence": 0.74,
+    "rationale": "HAI reports each region's axis, so a side setup shows up as alignment 0. Whether that is acceptable is a shop decision, so a miss is a warning."
+   }
+  }
+ ]
+}

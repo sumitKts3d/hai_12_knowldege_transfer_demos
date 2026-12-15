@@ -1,0 +1,102 @@
+{
+ "schema": "hai.rulebook/0.1",
+ "id": "machining-shop-and-expert",
+ "name": "Machining · shop tool crib + expert rule",
+ "process": "machining",
+ "description": "Two limits from the shop and one rule only an expert would write. The expert rule needs a vocabulary that knows what a mate corner is.",
+ "rules": [
+  {
+   "id": "B1",
+   "title": "Tool reach",
+   "clause": "The deepest feature must be reachable by the longest tool the shop can hold for it.",
+   "source": {
+    "name": "Shop tool crib (NIST MTC data)",
+    "url": "",
+    "quality": "shop data",
+    "read": "entered by the shop"
+   },
+   "saved_llm_answer": {
+    "targets": [
+     "BlindHole",
+     "Slot",
+     "Window",
+     "Boss"
+    ],
+    "measure": "depth",
+    "cmp": "<=",
+    "limit": "reach",
+    "confidence": 0.9,
+    "rationale": "Compares each region's depth with the shop's longest usable reach.",
+    "inputs": [
+     {
+      "id": "reach",
+      "label": "Longest tool reach (mm)",
+      "help": "NIST MTC crib: long 1/2 in. end mill, 44.45",
+      "default": 44.45
+     }
+    ]
+   }
+  },
+  {
+   "id": "B2",
+   "title": "Smallest tool",
+   "clause": "The smallest feature radius cannot be smaller than the radius of the smallest end mill in the crib.",
+   "source": {
+    "name": "Shop tool crib (NIST MTC data)",
+    "url": "",
+    "quality": "shop data",
+    "read": "entered by the shop"
+   },
+   "saved_llm_answer": {
+    "targets": [
+     "InnerCorner",
+     "Engraving"
+    ],
+    "exclude": [
+     "Cosmetic"
+    ],
+    "measure": "corner_radius",
+    "cmp": ">=",
+    "limit": "tmin/2",
+    "confidence": 0.9,
+    "rationale": "Uses the smallest end mill diameter, halved.",
+    "inputs": [
+     {
+      "id": "tmin",
+      "label": "Smallest end mill diameter (mm)",
+      "help": "NIST MTC crib: .093 in., 2.36",
+      "default": 2.36
+     }
+    ]
+   }
+  },
+  {
+   "id": "E1",
+   "title": "Corner against the mating part",
+   "clause": "The corner radius of a feature positioned from the datum frame may not exceed the corner radius of the part that mates with it, or the mate will not seat.",
+   "source": {
+    "name": "Shop expert, written down once",
+    "url": "",
+    "quality": "shop data",
+    "read": "example expert rule"
+   },
+   "saved_llm_answer": {
+    "targets": [
+     "MateCorner"
+    ],
+    "measure": "corner_radius",
+    "cmp": "<=",
+    "limit": "mate_r",
+    "confidence": 0.85,
+    "rationale": "Only corners that belong to a located feature matter here. The mating part is not in the model, so the expert supplies its corner radius.",
+    "inputs": [
+     {
+      "id": "mate_r",
+      "label": "Corner radius of the mating part (mm)",
+      "help": "Only the expert or the assembly knows it"
+     }
+    ]
+   }
+  }
+ ]
+}

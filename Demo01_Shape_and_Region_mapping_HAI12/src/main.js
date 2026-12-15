@@ -291,19 +291,54 @@ $('map').addEventListener('click', async () => {
     const r = await api('/api/regions', { method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ source: source.id, target: target.id, sourceBody: source.body || 0 }) });
     if (current !== target || currentHit !== source) return; // the user moved on
-    renderRegions(r);
+    addMapping(r, 'bulk', source, target);
   } catch (e) { $('rstatus').textContent = e.message; $('rstatus').className = 'status err'; }
   updateMapButton();
 });
 
-function renderRegions(r) {
-  const sel = r.mode === 'selection';
-  const matched = r.pairs.filter((p) => p.source && p.target).sort((a, b) => b.score - a.score);
-  const missing = r.pairs.filter((p) => !(p.source && p.target));
-  matched.forEach((p, i) => { p.color = PALETTE[i % PALETTE.length]; p.label = 'R' + (i + 1); });
-  mapping = { r, matched };
-  $('rstatus').textContent = (sel ? matched.length + ' of ' + r.pairs.length + ' selected regions found on the source · '
-    : matched.length + ' of ' + r.pairs.length + ' source regions found on the target · ') + r.seconds.toFixed(1) + ' s';
+// The bulk map (Map regions) and every mapped selection (Pick faces → Map selection) are kept together for the
+// current part pair: bulk regions are R1, R2…, selections S1, S2… (S1a, S1b… when one selection splits into several
+// connected regions). Selections are painted after the bulk regions, so a picked face shows its selection colour.
+const both = (p) => p.source && p.target;
+function addMapping(r, kind, source, target) {
+  const key = source.id + '|' + (source.body || 0) + '>' + target.id;
+  const bodies = [r.body_index?.[0] || 0, r.body_index?.[1] || 0];
+  let dropped = false;
+  if (!mapping || mapping.key !== key || mapping.bodies[0] !== bodies[0] || mapping.bodies[1] !== bodies[1]) {
+    dropped = !!mapping && mapping.key === key; // same parts, other body: one body per viewer can be coloured
+    mapping = { key, bodies, bulk: null, sels: [] };
+  }
+  if (kind === 'bulk') mapping.bulk = r; else mapping.sels.push(r);
+  renderRegions(r, kind, dropped);
+}
+function renderRegions(last = null, kind = null, dropped = false) {
+  const matched = [], missing = [];
+  if (mapping?.bulk) {
+    const b = mapping.bulk;
+    b.pairs.filter(both).sort((x, y) => y.score - x.score).forEach((p, i) => { p.label = 'R' + (i + 1); p.sel = null; matched.push(p); });
+    b.pairs.filter((p) => !both(p)).forEach((p) => missing.push({ p, sel: null }));
+  }
+  (mapping?.sels || []).forEach((r, si) => {
+    const ms = r.pairs.filter(both).sort((x, y) => y.score - x.score);
+    ms.forEach((p, j) => { p.label = 'S' + (si + 1) + (ms.length > 1 ? String.fromCharCode(97 + j) : ''); p.sel = si; matched.push(p); });
+    r.pairs.filter((p) => !both(p)).forEach((p) => missing.push({ p, sel: si }));
+  });
+  matched.forEach((p, i) => { p.color = PALETTE[i % PALETTE.length]; });
+  if (!mapping || (!mapping.bulk && !mapping.sels.length)) {
+    resetRegions();
+    Promise.all([tell('tview', { cmd: 'clear' }), tell('sview', { cmd: 'clear' })]);
+    return;
+  }
+  mapping.matched = matched;
+  const nb = mapping.bulk ? mapping.bulk.pairs.filter(both).length : 0, ns = matched.length - nb;
+  const total = matched.length + ' region' + (matched.length === 1 ? '' : 's') + ' shown'
+    + (nb && ns ? ' (' + nb + ' bulk, ' + ns + ' picked)' : ns ? ' (picked)' : '');
+  if (last) {
+    const m = last.pairs.filter(both).length;
+    $('rstatus').className = 'status';
+    $('rstatus').textContent = (kind === 'sel' ? 'Selection S' + mapping.sels.length + ': ' + m + ' of ' + last.pairs.length + ' picked regions found on the source'
+      : m + ' of ' + last.pairs.length + ' source regions found on the target') + ' · ' + last.seconds.toFixed(1) + ' s · ' + total;
+  } else $('rstatus').textContent = total;
   const ol = $('rlist');
   ol.innerHTML = '';
   const all = document.createElement('li');
@@ -318,22 +353,32 @@ function renderRegions(r) {
     const d = li.querySelectorAll('.rdesc');
     d[0].textContent = 'Source: ' + p.source.kinds;
     d[1].textContent = 'Target: ' + p.target.kinds;
+    if (p.sel != null) li.querySelector('.rrow').appendChild(removeSelButton(p.sel));
     li.addEventListener('click', () => focusPair(i));
     ol.appendChild(li);
   });
-  missing.forEach((p) => {
+  missing.forEach(({ p, sel }) => {
     const li = document.createElement('li');
     li.className = 'none';
     li.innerHTML = '<div class="rrow"><span class="sw" style="background:#e3e6ea"></span><span class="rname">'
-      + (sel ? 'No counterpart on source' : 'No counterpart on target') + '<div class="rdesc"></div></span></div>';
-    li.querySelector('.rdesc').textContent = sel ? 'Target: ' + p.target.kinds : 'Source: ' + p.source.kinds;
+      + (sel != null ? '<b>S' + (sel + 1) + '</b> No counterpart on source' : 'No counterpart on target') + '<div class="rdesc"></div></span></div>';
+    li.querySelector('.rdesc').textContent = sel != null ? 'Target: ' + p.target.kinds : 'Source: ' + p.source.kinds;
+    if (sel != null) li.querySelector('.rrow').appendChild(removeSelButton(sel));
     ol.appendChild(li);
   });
-  $('rnote').textContent = (sel ? 'Your picked faces, grouped into connected regions, mapped onto the similar part. ' : '')
-    + (r.added.length ? r.added.length + ' target regions had no source counterpart (left uncoloured). ' : '')
+  const added = mapping.bulk ? mapping.bulk.added.length : 0;
+  $('rnote').textContent = (dropped ? 'Your picks were on another body, so the earlier regions were cleared. ' : '')
+    + (mapping.sels.length ? 'S regions are your picked faces, grouped into connected regions and mapped onto the similar part (× removes one). ' : '')
+    + (added ? added + ' target regions had no source counterpart in the bulk map (left uncoloured). ' : '')
     + 'Score is HOOPS AI region score (higher = closer match).';
   paintBoth(null);
-  checkNumbering(r);
+  if (last) checkNumbering(last);
+}
+function removeSelButton(si) {
+  const x = document.createElement('button');
+  x.className = 'rdel'; x.textContent = '×'; x.title = 'Remove selection S' + (si + 1);
+  x.addEventListener('click', (e) => { e.stopPropagation(); mapping.sels.splice(si, 1); renderRegions(); });
+  return x;
 }
 // ---- pick faces on the target, map them to the source (RegionQuery + map_regions) -----------------------
 let pickState = { on: false, faces: [], body: 0, bodies: 0 };
@@ -349,8 +394,6 @@ function renderPick() {
 function onPicks(p) { pickState.faces = p.faces; pickState.body = p.body; pickState.bodies = p.bodies; renderPick(); }
 $('pick').addEventListener('click', async () => {
   pickState.on = !pickState.on;
-  if (pickState.on && mapping) { mapping = null; $('rlist').innerHTML = ''; $('rnote').textContent = ''; $('rstatus').textContent = '';
-    await Promise.all([tell('tview', { cmd: 'clear' }), tell('sview', { cmd: 'clear' })]); }
   await tell('tview', { cmd: 'pick', on: pickState.on });
   renderPick();
 });
@@ -368,7 +411,7 @@ $('mapsel').addEventListener('click', async () => {
     pickState.on = false;
     await tell('tview', { cmd: 'pick', on: false });
     await tell('tview', { cmd: 'pickClear' });
-    renderRegions(r);
+    addMapping(r, 'sel', source, target);
   } catch (e) { $('rstatus').textContent = e.message; $('rstatus').className = 'status err'; }
   renderPick();
 });
@@ -377,8 +420,8 @@ async function paintBoth(focus) {
   if (!mapping) return;
   const m = mapping.matched;
   await Promise.all([
-    tell('sview', { cmd: 'regions', body: mapping.r.body_index?.[0] || 0, regions: m.map((p) => ({ faces: p.source.faces, color: p.color })) }),
-    tell('tview', { cmd: 'regions', body: mapping.r.body_index?.[1] || 0, regions: m.map((p) => ({ faces: p.target.faces, color: p.color })) }),
+    tell('sview', { cmd: 'regions', body: mapping.bodies[0], regions: m.map((p) => ({ faces: p.source.faces, color: p.color })) }),
+    tell('tview', { cmd: 'regions', body: mapping.bodies[1], regions: m.map((p) => ({ faces: p.target.faces, color: p.color })) }),
   ]);
   if (focus != null) await Promise.all([tell('sview', { cmd: 'focus', index: focus }), tell('tview', { cmd: 'focus', index: focus })]);
 }

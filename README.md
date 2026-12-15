@@ -12,8 +12,8 @@ Each demo stands on its own, and later demos build on the earlier ones.
 | # | Demo | What it shows | Status |
 | --- | --- | --- | --- |
 | 01 | [Shape and region mapping](Demo01_Shape_and_Region_mapping_HAI12/) | Shape search across libraries; automatic and user-selected region mapping between two parts | v1 |
-| 02 | *planned* | A first use case on top of the region map (inspection plan, setup and fixtures, CAE, sheet metal, injection moulding or PMI transfer) | — |
-| 03–05 | *planned* | Further use cases and the ontology layer (vocabulary, LLM link, rule books, release checks) once HOOPS AI support exists | — |
+| 02 | [Ontology in CAD](Demo02_Ontology_in_CAD_HAI12/) | Demo 01 plus an Ontology switch on the region panel: vocabulary concepts per region pair (source → target), rulebook checks on the target; machining and sheet-metal episodes | v1 |
+| 03–05 | *planned* | Use cases on top of the region map (inspection plan, setup and fixtures, CAE, injection moulding, PMI transfer) | — |
 
 ## How the demos fit together
 
@@ -23,6 +23,8 @@ Load target ──► Find similar parts ──► Compute regions between the t
 ```
 
 Demo 01 produces the inputs the use-case demos need: a target part, a similar source part and their region pairs (face indices on each part, with a score).
+
+Demo 02 reads the same region pairs with and without an ontology. A vocabulary names what each region is (hole, slot, bend, flange…), and a rulebook checks it. It runs on port 3301 and can share Demo 01's indexes (`dataDir` in its `config.json`).
 
 ## Conventions
 

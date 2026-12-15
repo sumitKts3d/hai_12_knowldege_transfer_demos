@@ -1,0 +1,240 @@
+{
+ "schema": "hai.ontology-library/0.2",
+ "id": "machining-basic",
+ "name": "Machining · basic names",
+ "process": "machining",
+ "version": "0.2",
+ "description": "Names for what a milling shop sees. Each name is a rule over HAI shape classes and the tool axis; nothing else.",
+ "concepts": {
+  "Face": {
+   "label": "Face (faces the tool)",
+   "desc": "Flat region whose normal is the tool axis",
+   "where": [
+    {
+     "path": "shape",
+     "op": "==",
+     "value": "Flat"
+    },
+    {
+     "path": "params.access_alignment",
+     "op": ">=",
+     "value": 0.99
+    }
+   ]
+  },
+  "Wall": {
+   "label": "Wall",
+   "desc": "Flat region parallel to the tool axis",
+   "where": [
+    {
+     "path": "shape",
+     "op": "==",
+     "value": "Flat"
+    },
+    {
+     "path": "params.access_alignment",
+     "op": "<=",
+     "value": 0.1
+    }
+   ]
+  },
+  "OuterCorner": {
+   "label": "Outer corner",
+   "desc": "Convex arc about the tool axis",
+   "where": [
+    {
+     "any": [
+      {
+       "path": "shape",
+       "op": "==",
+       "value": "Cylinder · convex · partial"
+      },
+      {
+       "path": "shape",
+       "op": "==",
+       "value": "Cylinder · convex · full turn"
+      }
+     ]
+    },
+    {
+     "path": "params.access_alignment",
+     "op": ">=",
+     "value": 0.99
+    }
+   ]
+  },
+  "InnerCorner": {
+   "label": "Inner corner",
+   "desc": "Concave arc about the tool axis: its radius sets the smallest tool",
+   "where": [
+    {
+     "path": "shape",
+     "op": "==",
+     "value": "Cylinder · concave · partial"
+    },
+    {
+     "path": "params.access_alignment",
+     "op": ">=",
+     "value": 0.99
+    }
+   ]
+  },
+  "Fillet": {
+   "label": "Floor fillet",
+   "desc": "Concave arc whose axis is across the tool axis",
+   "where": [
+    {
+     "path": "shape",
+     "op": "==",
+     "value": "Cylinder · concave · partial"
+    },
+    {
+     "path": "params.access_alignment",
+     "op": "<=",
+     "value": 0.1
+    }
+   ]
+  },
+  "CutFeature": {
+   "label": "Cut feature",
+   "desc": "Anything cut into the stock",
+   "abstract": true
+  },
+  "Hole": {
+   "label": "Hole",
+   "desc": "A full concave cylinder",
+   "parent": "CutFeature",
+   "where": [
+    {
+     "path": "shape",
+     "op": "==",
+     "value": "Cylinder · concave · full turn"
+    }
+   ]
+  },
+  "BlindHole": {
+   "label": "Blind hole",
+   "desc": "Cone at the bottom of a cylinder",
+   "parent": "Hole",
+   "where": [
+    {
+     "path": "shape",
+     "op": "==",
+     "value": "Cone + cylinder"
+    }
+   ]
+  },
+  "Slot": {
+   "label": "Slot",
+   "desc": "Concave cut with exactly two arcs",
+   "parent": "CutFeature",
+   "where": [
+    {
+     "path": "shape",
+     "op": "==",
+     "value": "Flat + cylinder faces"
+    },
+    {
+     "path": "params.concave_share",
+     "op": "==",
+     "value": 1
+    },
+    {
+     "path": "params.cyl_faces",
+     "op": "==",
+     "value": 2
+    }
+   ]
+  },
+  "Window": {
+   "label": "Window",
+   "desc": "Concave cut with four or more corner arcs",
+   "parent": "CutFeature",
+   "where": [
+    {
+     "path": "shape",
+     "op": "==",
+     "value": "Flat + cylinder faces"
+    },
+    {
+     "path": "params.concave_share",
+     "op": "==",
+     "value": 1
+    },
+    {
+     "path": "params.cyl_faces",
+     "op": ">=",
+     "value": 4
+    }
+   ]
+  },
+  "Boss": {
+   "label": "Boss",
+   "desc": "Convex arcs on flat faces: material left standing",
+   "where": [
+    {
+     "path": "shape",
+     "op": "==",
+     "value": "Flat + cylinder faces"
+    },
+    {
+     "path": "params.concave_share",
+     "op": "==",
+     "value": 0
+    }
+   ]
+  },
+  "Engraving": {
+   "label": "Engraving",
+   "desc": "Many small faces, shallow",
+   "where": [
+    {
+     "path": "shape",
+     "op": "==",
+     "value": "Many small faces"
+    },
+    {
+     "path": "params.depth",
+     "op": "<",
+     "value": 4
+    }
+   ]
+  }
+ },
+ "measures": {
+  "corner_radius": {
+   "label": "Corner radius",
+   "unit": "mm",
+   "path": "params.radius"
+  },
+  "depth": {
+   "label": "Feature depth",
+   "unit": "mm",
+   "path": "params.depth"
+  },
+  "min_wall": {
+   "label": "Wall to the nearest edge or cut (from bounding boxes)",
+   "unit": "mm",
+   "path": "measures.min_wall"
+  },
+  "access_alignment": {
+   "label": "Tool-axis alignment (1 = along the main axis)",
+   "unit": "",
+   "path": "params.access_alignment"
+  }
+ },
+ "variables": {
+  "depth": "params.depth",
+  "r": [
+   "params.radius"
+  ],
+  "d": [
+   "params.diameter",
+   "params.width"
+  ],
+  "w": [
+   "params.width",
+   "params.diameter"
+  ]
+ }
+}

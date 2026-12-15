@@ -42,7 +42,8 @@ label.check { flex-direction:row; align-items:center; gap:6px; font-size:13px; c
 .rrow { display:flex; gap:8px; align-items:center; font-size:12px; }
 .sw { width:14px; height:14px; border-radius:3px; flex:none; border:1px solid rgba(0,0,0,.15); }
 .rname { flex:1; min-width:0; } .rname b { font-weight:600; } .rdesc { font-size:10px; color:var(--mute); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-#rlist li.none { opacity:.55; cursor:default; } #rlist li.sel { border-color:#333; background:#f6f7f9; }
+#rlist li.none { opacity:.55; cursor:default; } #rlist li.none .rdel { opacity:1; }
+.rdel { margin-left:auto; border:0; background:none; color:var(--mute); font-size:15px; line-height:1; cursor:pointer; padding:0 2px; } .rdel:hover { color:#c1121f; } #rlist li.sel { border-color:#333; background:#f6f7f9; }
 .showall { font-size:11px; color:var(--brand); cursor:pointer; text-decoration:underline; }
 button.secondary { background:#fff; color:var(--brand); }
 button.link { background:none; border:none; color:var(--mute); text-decoration:underline; padding:6px 2px; font-size:12px; }

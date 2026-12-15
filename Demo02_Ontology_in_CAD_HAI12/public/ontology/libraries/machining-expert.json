@@ -1,0 +1,446 @@
+{
+ "schema": "hai.ontology-library/0.2",
+ "id": "machining-expert",
+ "name": "Machining · basic names + what an expert adds",
+ "process": "machining",
+ "version": "0.2",
+ "description": "Same names as the basic library, plus roles that only exist between regions or in the PMI: counterbore, bolt circle, thin wall, datum feature, located feature, mate corner, cosmetic engraving.",
+ "concepts": {
+  "Face": {
+   "label": "Face (faces the tool)",
+   "desc": "Flat region whose normal is the tool axis",
+   "where": [
+    {
+     "path": "shape",
+     "op": "==",
+     "value": "Flat"
+    },
+    {
+     "path": "params.access_alignment",
+     "op": ">=",
+     "value": 0.99
+    }
+   ]
+  },
+  "Wall": {
+   "label": "Wall",
+   "desc": "Flat region parallel to the tool axis",
+   "where": [
+    {
+     "path": "shape",
+     "op": "==",
+     "value": "Flat"
+    },
+    {
+     "path": "params.access_alignment",
+     "op": "<=",
+     "value": 0.1
+    }
+   ]
+  },
+  "OuterCorner": {
+   "label": "Outer corner",
+   "desc": "Convex arc about the tool axis",
+   "where": [
+    {
+     "any": [
+      {
+       "path": "shape",
+       "op": "==",
+       "value": "Cylinder · convex · partial"
+      },
+      {
+       "path": "shape",
+       "op": "==",
+       "value": "Cylinder · convex · full turn"
+      }
+     ]
+    },
+    {
+     "path": "params.access_alignment",
+     "op": ">=",
+     "value": 0.99
+    }
+   ]
+  },
+  "InnerCorner": {
+   "label": "Inner corner",
+   "desc": "Concave arc about the tool axis: its radius sets the smallest tool",
+   "where": [
+    {
+     "path": "shape",
+     "op": "==",
+     "value": "Cylinder · concave · partial"
+    },
+    {
+     "path": "params.access_alignment",
+     "op": ">=",
+     "value": 0.99
+    }
+   ]
+  },
+  "Fillet": {
+   "label": "Floor fillet",
+   "desc": "Concave arc whose axis is across the tool axis",
+   "where": [
+    {
+     "path": "shape",
+     "op": "==",
+     "value": "Cylinder · concave · partial"
+    },
+    {
+     "path": "params.access_alignment",
+     "op": "<=",
+     "value": 0.1
+    }
+   ]
+  },
+  "CutFeature": {
+   "label": "Cut feature",
+   "desc": "Anything cut into the stock",
+   "abstract": true
+  },
+  "Hole": {
+   "label": "Hole",
+   "desc": "A full concave cylinder, or stepped concentric cylinders",
+   "parent": "CutFeature",
+   "where": [
+    {
+     "any": [
+      {
+       "path": "shape",
+       "op": "==",
+       "value": "Cylinder · concave · full turn"
+      },
+      {
+       "path": "shape",
+       "op": "==",
+       "value": "Cylinders · stepped"
+      }
+     ]
+    }
+   ]
+  },
+  "BlindHole": {
+   "label": "Blind hole",
+   "desc": "Cone at the bottom of a cylinder",
+   "parent": "Hole",
+   "where": [
+    {
+     "path": "shape",
+     "op": "==",
+     "value": "Cone + cylinder"
+    }
+   ]
+  },
+  "Slot": {
+   "label": "Slot",
+   "desc": "Concave cut with exactly two arcs",
+   "parent": "CutFeature",
+   "where": [
+    {
+     "path": "shape",
+     "op": "==",
+     "value": "Flat + cylinder faces"
+    },
+    {
+     "path": "params.concave_share",
+     "op": "==",
+     "value": 1
+    },
+    {
+     "path": "params.cyl_faces",
+     "op": "==",
+     "value": 2
+    }
+   ]
+  },
+  "Window": {
+   "label": "Window",
+   "desc": "Concave cut with four or more corner arcs",
+   "parent": "CutFeature",
+   "where": [
+    {
+     "path": "shape",
+     "op": "==",
+     "value": "Flat + cylinder faces"
+    },
+    {
+     "path": "params.concave_share",
+     "op": "==",
+     "value": 1
+    },
+    {
+     "path": "params.cyl_faces",
+     "op": ">=",
+     "value": 4
+    }
+   ]
+  },
+  "Boss": {
+   "label": "Boss",
+   "desc": "Convex arcs on flat faces: material left standing",
+   "where": [
+    {
+     "path": "shape",
+     "op": "==",
+     "value": "Flat + cylinder faces"
+    },
+    {
+     "path": "params.concave_share",
+     "op": "==",
+     "value": 0
+    }
+   ]
+  },
+  "Engraving": {
+   "label": "Engraving",
+   "desc": "Many small faces, shallow",
+   "where": [
+    {
+     "path": "shape",
+     "op": "==",
+     "value": "Many small faces"
+    },
+    {
+     "path": "params.depth",
+     "op": "<",
+     "value": 4
+    }
+   ]
+  },
+  "CounterboredHole": {
+   "label": "Counterbored hole",
+   "desc": "Concentric cylinders of different radii: one stepped region, or two coaxial regions of different radius",
+   "parent": "Hole",
+   "where": [
+    {
+     "any": [
+      {
+       "path": "shape",
+       "op": "==",
+       "value": "Cylinders · stepped"
+      },
+      {
+       "all": [
+        {
+         "path": "shape",
+         "op": "==",
+         "value": "Flat + cylinder faces"
+        },
+        {
+         "path": "params.cyl_faces",
+         "op": "==",
+         "value": 2
+        },
+        {
+         "path": "params.radius_count",
+         "op": ">=",
+         "value": 2
+        },
+        {
+         "path": "params.concave_share",
+         "op": "==",
+         "value": 1
+        }
+       ]
+      },
+      {
+       "all": [
+        {
+         "path": "shape",
+         "op": "==",
+         "value": "Cylinder · concave · full turn"
+        },
+        {
+         "any": [
+          {
+           "related": [
+            "coaxial"
+           ],
+           "where": [
+            {
+             "path": "params.radius",
+             "op": ">",
+             "value": "@self.params.radius"
+            }
+           ]
+          },
+          {
+           "related": [
+            "coaxial"
+           ],
+           "where": [
+            {
+             "path": "params.radius",
+             "op": "<",
+             "value": "@self.params.radius"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "PatternHole": {
+   "label": "Hole in a pattern",
+   "desc": "Hole with at least two others of the same size and shape",
+   "parent": "Hole",
+   "where": [
+    {
+     "concept": "Hole"
+    },
+    {
+     "path": "params.pattern_n",
+     "op": ">=",
+     "value": 3
+    }
+   ]
+  },
+  "BoltCircleHole": {
+   "label": "Bolt-circle hole",
+   "desc": "Pattern hole whose centres sit on one circle",
+   "parent": "PatternHole",
+   "where": [
+    {
+     "concept": "PatternHole"
+    },
+    {
+     "path": "params.on_circle",
+     "op": "==",
+     "value": 1
+    }
+   ]
+  },
+  "ThinWall": {
+   "label": "Thin wall",
+   "desc": "Flat wall closer than 3 mm to the parallel face behind it",
+   "parent": "Wall",
+   "where": [
+    {
+     "path": "params.wall_thickness",
+     "op": "<",
+     "value": 3
+    }
+   ]
+  },
+  "DatumFeature": {
+   "label": "Datum feature",
+   "desc": "Named as a datum on the drawing",
+   "where": [
+    {
+     "has_datum": true
+    }
+   ]
+  },
+  "LocatedFeature": {
+   "label": "Located feature",
+   "desc": "Positioned from the datum frame by a Position tolerance",
+   "where": [
+    {
+     "has_pmi": "Position"
+    }
+   ]
+  },
+  "MateCorner": {
+   "label": "Mate corner",
+   "desc": "Inner corner touching a located feature: a mating part has to fit it",
+   "parent": "InnerCorner",
+   "where": [
+    {
+     "concept": "InnerCorner"
+    },
+    {
+     "related": [
+      "neighbors"
+     ],
+     "where": [
+      {
+       "has_pmi": "Position"
+      }
+     ]
+    }
+   ]
+  },
+  "FreeCorner": {
+   "label": "Free corner",
+   "desc": "Inner corner with no tolerance on what it touches",
+   "parent": "InnerCorner",
+   "where": [
+    {
+     "concept": "InnerCorner"
+    },
+    {
+     "not": {
+      "concept": "MateCorner"
+     }
+    }
+   ]
+  },
+  "Cosmetic": {
+   "label": "Cosmetic",
+   "desc": "Engraved text with no tolerance on it",
+   "parent": "Engraving",
+   "where": [
+    {
+     "concept": "Engraving"
+    },
+    {
+     "not": {
+      "has_pmi": "*"
+     }
+    }
+   ]
+  }
+ },
+ "measures": {
+  "corner_radius": {
+   "label": "Corner radius",
+   "unit": "mm",
+   "path": "params.radius"
+  },
+  "depth": {
+   "label": "Feature depth",
+   "unit": "mm",
+   "path": "params.depth"
+  },
+  "min_wall": {
+   "label": "Wall to the nearest edge or cut (from bounding boxes)",
+   "unit": "mm",
+   "path": "measures.min_wall"
+  },
+  "access_alignment": {
+   "label": "Tool-axis alignment (1 = along the main axis)",
+   "unit": "",
+   "path": "params.access_alignment"
+  },
+  "pitch_diameter": {
+   "label": "Bolt-circle diameter",
+   "unit": "mm",
+   "path": "params.pitch_diameter"
+  },
+  "wall_thickness": {
+   "label": "Wall thickness",
+   "unit": "mm",
+   "path": "params.wall_thickness"
+  }
+ },
+ "variables": {
+  "depth": "params.depth",
+  "r": [
+   "params.radius"
+  ],
+  "d": [
+   "params.diameter",
+   "params.width"
+  ],
+  "w": [
+   "params.width",
+   "params.diameter"
+  ]
+ }
+}

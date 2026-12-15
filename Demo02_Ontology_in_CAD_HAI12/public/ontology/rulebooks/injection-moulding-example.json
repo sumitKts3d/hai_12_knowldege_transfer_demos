@@ -1,0 +1,101 @@
+{
+ "schema": "hai.rulebook/0.1",
+ "id": "injection-moulding-example",
+ "name": "Injection moulding · example rules",
+ "process": "injection moulding",
+ "description": "Sample rules with typical guideline values. Check them before relying on them.",
+ "rules": [
+  {
+   "id": "M1",
+   "title": "Draft angle",
+   "clause": "Faces that release from the mould need at least 1 degree of draft.",
+   "source": {
+    "name": "Typical moulding guideline values (sample)",
+    "url": "",
+    "quality": "example",
+    "read": "typical values, verify against your own guide"
+   },
+   "saved_llm_answer": {
+    "targets": [
+     "MouldedFace"
+    ],
+    "measure": "draft_angle",
+    "cmp": ">=",
+    "limit": "1",
+    "confidence": 0.9,
+    "rationale": "Needs a draft angle per face, which a region would have to report."
+   }
+  },
+  {
+   "id": "M2",
+   "title": "Minimum wall",
+   "clause": "Walls should be at least 1 mm thick.",
+   "source": {
+    "name": "Typical moulding guideline values (sample)",
+    "url": "",
+    "quality": "example",
+    "read": "typical values, verify against your own guide"
+   },
+   "saved_llm_answer": {
+    "targets": [
+     "Wall"
+    ],
+    "measure": "wall_thickness",
+    "cmp": ">=",
+    "limit": "1",
+    "confidence": 0.85,
+    "rationale": "Thickness of the wall region."
+   }
+  },
+  {
+   "id": "M3",
+   "title": "Rib thickness",
+   "clause": "A rib should be no thicker than 60 % of the wall it stands on, to avoid sink marks.",
+   "source": {
+    "name": "Typical moulding guideline values (sample)",
+    "url": "",
+    "quality": "example",
+    "read": "typical values, verify against your own guide"
+   },
+   "saved_llm_answer": {
+    "targets": [
+     "Rib"
+    ],
+    "measure": "rib_thickness",
+    "cmp": "<=",
+    "limit": "0.6*nominal_wall",
+    "confidence": 0.8,
+    "rationale": "Needs the nominal wall thickness of the part, which is an input.",
+    "inputs": [
+     {
+      "id": "nominal_wall",
+      "label": "Nominal wall thickness (mm)",
+      "help": "From the part spec"
+     }
+    ]
+   }
+  },
+  {
+   "id": "M4",
+   "title": "No undercuts without a slide",
+   "clause": "An undercut needs a side action; flag every undercut for review.",
+   "source": {
+    "name": "Typical moulding guideline values (sample)",
+    "url": "",
+    "quality": "example",
+    "read": "typical values, verify against your own guide"
+   },
+   "saved_llm_answer": {
+    "targets": [
+     "Undercut"
+    ],
+    "measure": "draft_angle",
+    "cmp": ">=",
+    "limit": "0",
+    "on_fail": "warn",
+    "confidence": 0.5,
+    "rationale": "The clause is about presence, not a number. Low confidence: a person should decide how to check it."
+   }
+  }
+ ]
+}

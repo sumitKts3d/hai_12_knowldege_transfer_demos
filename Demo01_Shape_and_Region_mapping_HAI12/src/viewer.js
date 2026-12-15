@@ -2,7 +2,7 @@
 // so each model gets a fresh page. ?model=<url of .scs>
 // Region colouring API (called by the shell through postMessage, or directly as window.regionApi):
 //   {cmd:'regions', regions:[{faces:[int], color:'#rrggbb'}], body:<int, default 0>}  colour faces, rest neutral grey
-//   {cmd:'focus', index:<int|null>}   dim all regions but one (null = show all)
+//   {cmd:'focus', index:<int|null>}   one region at full colour, the others tinted (null = all full)
 //   {cmd:'clear'}                     restore the model's own colours
 import '@ts3d-hoops/web-viewer-components';
 
@@ -19,7 +19,10 @@ async function colorClass(node) {
   }
 }
 let v = null, ready = null, state = { regions: [], body: 0 }, painted = []; // painted: [node, face] set per face
+let regionColor = new Map(); // "node:face" -> the region colour last painted there (restored when a pick is removed)
 
+const tint = (h, k) => { const n = parseInt(String(h).replace('#', ''), 16), mix = (v) => Math.round(v + (255 - v) * k);
+  return new Color(mix((n >> 16) & 255), mix((n >> 8) & 255), mix(n & 255)); };
 const hex = (h) => { const n = parseInt(String(h).replace('#', ''), 16); return new Color((n >> 16) & 255, (n >> 8) & 255, n & 255); };
 
 // B-rep bodies (nodes with faces) in tree order. HOOPS AI names a body by its index in the CAD file;
@@ -43,13 +46,13 @@ async function paint(focus = null) {
   await colorClass(b.node);
   // unsetNodesFaceColor clears the node colour but not per-face colours, so clear those one by one
   for (const [n, f] of painted) m.unsetNodeFaceColor(n, f);
-  painted = [];
+  painted = []; regionColor = new Map();
   await m.unsetNodesFaceColor(all.map((x) => x.node));
-  m.setNodesFaceColor(all.map((x) => x.node), focus == null ? BASE : DIM);
+  m.setNodesFaceColor(all.map((x) => x.node), BASE);
+  // focus keeps every region's colour: the focused pair at full strength, the others as a light tint of their own colour
   state.regions.forEach((r, i) => {
-    if (focus != null && focus !== i) return;
-    const c = hex(r.color);
-    for (const f of r.faces) if (f >= 0 && f < b.faces) { m.setNodeFaceColor(b.node, f, c); painted.push([b.node, f]); }
+    const c = focus == null || focus === i ? hex(r.color) : tint(r.color, 0.6);
+    for (const f of r.faces) if (f >= 0 && f < b.faces) { m.setNodeFaceColor(b.node, f, c); painted.push([b.node, f]); regionColor.set(b.node + ':' + f, c); }
   });
   v.viewer.redraw();
   return { node: b.node, faceCount: b.faces, bodies: all.length };
@@ -62,7 +65,7 @@ async function handle(d) {
   if (d.cmd === 'clear') {
     await ready; const m = v.viewer.model, all = await bodies();
     for (const [n, f] of painted) m.unsetNodeFaceColor(n, f);
-    painted = []; state.regions = [];
+    painted = []; state.regions = []; regionColor = new Map();
     await m.unsetNodesFaceColor(all.map((x) => x.node)); v.viewer.redraw(); return { cleared: true };
   }
   if (d.cmd === 'info') { await ready; return { bodies: await bodies() }; }
@@ -180,10 +183,15 @@ const PICK = [255, 176, 0];
 async function clearPicks() {
   if (!v?.viewer) return;
   const m = v.viewer.model;
-  for (const { node, face } of picks.values()) m.unsetNodeFaceColor(node, face);
+  for (const { node, face } of picks.values()) unpickColor(m, node, face);
   picks.clear();
   v.viewer.redraw();
   reportPicks();
+}
+// a face leaving the pick set goes back to its region colour, if it has one, else to the model colour
+function unpickColor(m, node, face) {
+  const c = regionColor.get(node + ':' + face);
+  if (c) m.setNodeFaceColor(node, face, c); else m.unsetNodeFaceColor(node, face);
 }
 async function reportPicks() {
   const all = v?.viewer ? await bodies() : [];
@@ -205,7 +213,7 @@ function onSelection() {
   if (!fe) return;
   const node = it.getNodeId(), face = fe.getCadFaceIndex();
   const k = node + ':' + face;
-  if (picks.has(k)) { picks.delete(k); m.unsetNodeFaceColor(node, face); }
+  if (picks.has(k)) { picks.delete(k); unpickColor(m, node, face); }
   else {
     if (!Color) colorClass(node).then(() => { m.setNodeFaceColor(node, face, new Color(...PICK)); v.viewer.redraw(); });
     else m.setNodeFaceColor(node, face, new Color(...PICK));

@@ -1,0 +1,74 @@
+{
+ "schema": "hai.rulebook/0.1",
+ "id": "inspection-planning-example",
+ "name": "Inspection planning · example rules",
+ "process": "inspection",
+ "description": "Synthetic example rules to show the same engine on PMI. Not from a standard.",
+ "rules": [
+  {
+   "id": "I1",
+   "title": "Tight size tolerance needs a CMM",
+   "clause": "A size tolerance band under 0.25 mm cannot be checked reliably with a caliper; plan a CMM probing routine.",
+   "source": {
+    "name": "Example inspection practice (synthetic)",
+    "url": "",
+    "quality": "example",
+    "read": "written for the demo, not from a standard"
+   },
+   "saved_llm_answer": {
+    "targets": [
+     "SizeToleranced"
+    ],
+    "measure": "tolerance_band",
+    "cmp": ">=",
+    "limit": "0.25",
+    "on_fail": "warn",
+    "confidence": 0.85,
+    "rationale": "Reads the tolerance band from the PMI on the region. A miss means plan a CMM, so it is a warning, not a failure."
+   }
+  },
+  {
+   "id": "I2",
+   "title": "Position needs a full datum frame",
+   "clause": "A position tolerance should reference three datums so that the part is fully located before it is measured.",
+   "source": {
+    "name": "Example inspection practice (synthetic)",
+    "url": "",
+    "quality": "example",
+    "read": "written for the demo, not from a standard"
+   },
+   "saved_llm_answer": {
+    "targets": [
+     "PositionToleranced"
+    ],
+    "measure": "datum_count",
+    "cmp": ">=",
+    "limit": "3",
+    "confidence": 0.85,
+    "rationale": "Counts the datums in the reference frame of the first characteristic on the region."
+   }
+  },
+  {
+   "id": "I3",
+   "title": "Tight position tolerance needs a CMM",
+   "clause": "A position tolerance under 1 mm should be measured on a CMM, with the datum features probed first.",
+   "source": {
+    "name": "Example inspection practice (synthetic)",
+    "url": "",
+    "quality": "example",
+    "read": "written for the demo, not from a standard"
+   },
+   "saved_llm_answer": {
+    "targets": [
+     "PositionToleranced"
+    ],
+    "measure": "position_tol",
+    "cmp": ">=",
+    "limit": "1",
+    "on_fail": "warn",
+    "confidence": 0.8,
+    "rationale": "Reads the position tolerance value from the PMI. A miss means plan a CMM."
+   }
+  }
+ ]
+}

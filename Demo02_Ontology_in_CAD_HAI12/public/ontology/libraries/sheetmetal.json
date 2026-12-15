@@ -1,0 +1,270 @@
+{
+ "schema": "hai.ontology-library/0.2",
+ "id": "sheetmetal",
+ "name": "Sheet metal",
+ "process": "sheet metal",
+ "version": "0.2",
+ "description": "Same regions, different words. Bend, flange and panel come from the thickness of the sheet and from which flat regions touch a bend; a hole must be as deep as the sheet is thick.",
+ "concepts": {
+  "Bend": {
+   "label": "Bend",
+   "desc": "Partial cylinder with a radius of at most 8 sheet thicknesses and a length of at least 2.5",
+   "where": [
+    {
+     "path": "params.cyl_faces",
+     "op": ">=",
+     "value": 1
+    },
+    {
+     "path": "params.fullness",
+     "op": "<",
+     "value": 0.75
+    },
+    {
+     "path": "params.radius_over_t",
+     "op": "<=",
+     "value": 8
+    },
+    {
+     "path": "params.depth_over_t",
+     "op": ">=",
+     "value": 2.5
+    }
+   ]
+  },
+  "Panel": {
+   "label": "Panel / web",
+   "desc": "Flat region touching two or more bends",
+   "where": [
+    {
+     "path": "shape",
+     "op": "==",
+     "value": "Flat"
+    },
+    {
+     "related": [
+      "neighbors"
+     ],
+     "where": [
+      {
+       "concept": "Bend"
+      }
+     ],
+     "min": 2
+    }
+   ]
+  },
+  "Flange": {
+   "label": "Flange",
+   "desc": "Flat region touching exactly one bend",
+   "where": [
+    {
+     "path": "shape",
+     "op": "==",
+     "value": "Flat"
+    },
+    {
+     "related": [
+      "neighbors"
+     ],
+     "where": [
+      {
+       "concept": "Bend"
+      }
+     ],
+     "min": 1,
+     "max": 1
+    }
+   ]
+  },
+  "CutFeature": {
+   "label": "Cut feature",
+   "desc": "Anything cut through the sheet",
+   "abstract": true
+  },
+  "Hole": {
+   "label": "Hole",
+   "desc": "Full concave cylinder as deep as the sheet is thick: pierced or laser cut",
+   "parent": "CutFeature",
+   "where": [
+    {
+     "path": "shape",
+     "op": "==",
+     "value": "Cylinder · concave · full turn"
+    },
+    {
+     "path": "params.depth_over_t",
+     "op": "<=",
+     "value": 1.3
+    }
+   ]
+  },
+  "HardwareHole": {
+   "label": "Hardware hole",
+   "desc": "Hole whose diameter fits a M3 insert or screw (3.0 to 3.6 mm); the assembly would confirm it",
+   "parent": "Hole",
+   "where": [
+    {
+     "path": "shape",
+     "op": "==",
+     "value": "Cylinder · concave · full turn"
+    },
+    {
+     "path": "params.depth_over_t",
+     "op": "<=",
+     "value": 1.3
+    },
+    {
+     "path": "params.diameter",
+     "op": ">=",
+     "value": 3.0
+    },
+    {
+     "path": "params.diameter",
+     "op": "<=",
+     "value": 3.6
+    }
+   ]
+  },
+  "Slot": {
+   "label": "Slot",
+   "desc": "Two-arc concave cut through the sheet",
+   "parent": "CutFeature",
+   "where": [
+    {
+     "path": "shape",
+     "op": "==",
+     "value": "Flat + cylinder faces"
+    },
+    {
+     "path": "params.concave_share",
+     "op": "==",
+     "value": 1
+    },
+    {
+     "path": "params.cyl_faces",
+     "op": "==",
+     "value": 2
+    },
+    {
+     "path": "params.depth_over_t",
+     "op": "<=",
+     "value": 1.3
+    }
+   ]
+  },
+  "RectCutout": {
+   "label": "Rectangular cutout",
+   "desc": "Several flat faces through the sheet, or four-arc concave cut",
+   "parent": "CutFeature",
+   "where": [
+    {
+     "any": [
+      {
+       "path": "shape",
+       "op": "==",
+       "value": "Flat · several faces"
+      },
+      {
+       "all": [
+        {
+         "path": "shape",
+         "op": "==",
+         "value": "Flat + cylinder faces"
+        },
+        {
+         "path": "params.cyl_faces",
+         "op": ">=",
+         "value": 4
+        },
+        {
+         "path": "params.concave_share",
+         "op": "==",
+         "value": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "path": "params.min_dim_over_t",
+     "op": "<=",
+     "value": 1.3
+    }
+   ]
+  },
+  "RepeatedForm": {
+   "label": "Repeated formed feature",
+   "desc": "Cylinder and flat faces repeated at least three times and standing proud of the sheet (louvre, emboss)",
+   "where": [
+    {
+     "path": "shape",
+     "op": "==",
+     "value": "Flat + cylinder faces"
+    },
+    {
+     "related": [
+      "twins"
+     ],
+     "where": [
+      {
+       "path": "params.faces",
+       "op": ">=",
+       "value": 1
+      }
+     ],
+     "min": 2
+    },
+    {
+     "path": "params.depth_over_t",
+     "op": ">",
+     "value": 1.3
+    }
+   ]
+  }
+ },
+ "measures": {
+  "flat_length": {
+   "label": "Flat length (smaller in-plane size)",
+   "unit": "mm",
+   "path": "params.flat_length"
+  },
+  "min_feature_size": {
+   "label": "Smallest dimension of the cut",
+   "unit": "mm",
+   "path": [
+    "params.diameter",
+    "params.width"
+   ]
+  },
+  "dist_to_bend": {
+   "label": "Distance, cut to nearest bend (bounding boxes)",
+   "unit": "mm",
+   "path": "measures.to_bend"
+  },
+  "dist_to_edge": {
+   "label": "Distance, cut to the part outline (bounding boxes)",
+   "unit": "mm",
+   "path": "measures.to_edge"
+  },
+  "dist_to_cutout": {
+   "label": "Distance to the nearest other cut",
+   "unit": "mm",
+   "path": "measures.to_cutout"
+  },
+  "inner_radius": {
+   "label": "Inside bend radius",
+   "unit": "mm",
+   "path": "params.inner_radius"
+  },
+  "relief_width": {
+   "label": "Relief width",
+   "unit": "mm",
+   "path": "params.width"
+  }
+ },
+ "variables": {
+  "T": "@part.thickness",
+  "R": "measures.nearest_bend->params.inner_radius"
+ }
+}

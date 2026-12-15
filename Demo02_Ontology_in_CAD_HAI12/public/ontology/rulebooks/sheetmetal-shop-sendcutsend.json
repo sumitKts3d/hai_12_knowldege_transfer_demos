@@ -1,0 +1,123 @@
+{
+ "schema": "hai.rulebook/0.1",
+ "id": "sheetmetal-shop-sendcutsend",
+ "name": "Sheet metal · SendCutSend profile (5052)",
+ "process": "sheet metal",
+ "description": "Shop-specific limits. Two of them need numbers only the shop can supply.",
+ "rules": [
+  {
+   "id": "B1",
+   "title": "Minimum flange length",
+   "clause": "Flange at least 0.5 in. or four times the thickness, whichever is greater. Some materials need more.",
+   "source": {
+    "name": "SendCutSend, step-by-step bending guide",
+    "url": "https://sendcutsend.com/step-by-step-guide-to-sheet-metal-bending/",
+    "quality": "vendor guide",
+    "read": "search snippet"
+   },
+   "saved_llm_answer": {
+    "targets": [
+     "Flange"
+    ],
+    "measure": "flat_length",
+    "cmp": ">=",
+    "limit": "max(12.7,4*T)",
+    "on_fail": "warn",
+    "confidence": 0.7,
+    "rationale": "The shop measures from the bend line; HAI reports flat length from the bend tangent. Basis unconfirmed, so a miss is a warning."
+   }
+  },
+  {
+   "id": "B2",
+   "title": "Minimum cut size (laser)",
+   "clause": "Laser-cut holes and cutouts should be at least half the material thickness.",
+   "source": {
+    "name": "SendCutSend, bending deformation guidelines",
+    "url": "https://sendcutsend.com/?p=97181",
+    "quality": "vendor guide",
+    "read": "fetched page"
+   },
+   "saved_llm_answer": {
+    "targets": [
+     "Hole",
+     "Slot",
+     "RectCutout"
+    ],
+    "measure": "min_feature_size",
+    "cmp": ">=",
+    "limit": "0.5*T",
+    "confidence": 0.9,
+    "rationale": "Same measure as the public hole-size rule, different limit."
+   }
+  },
+  {
+   "id": "B3",
+   "title": "Feature to die line",
+   "clause": "Keep cuts at least half the press-brake die width away from the bend line. The die width depends on material and thickness.",
+   "source": {
+    "name": "SendCutSend, bending deformation guidelines",
+    "url": "https://sendcutsend.com/?p=97181",
+    "quality": "vendor guide",
+    "read": "fetched page"
+   },
+   "saved_llm_answer": {
+    "targets": [
+     "Hole",
+     "Slot",
+     "RectCutout"
+    ],
+    "measure": "dist_to_bend",
+    "cmp": ">=",
+    "limit": "die/2",
+    "overrides": [
+     {
+      "concept": "HardwareHole",
+      "from": [
+       "warn",
+       "fail"
+      ],
+      "status": "needs_info",
+      "note": "Hole receives hardware: the limit comes from the hardware datasheet, which is not in this rulebook."
+     }
+    ],
+    "confidence": 0.8,
+    "rationale": "Needs the die width for this material and thickness, which only the shop can supply.",
+    "inputs": [
+     {
+      "id": "die",
+      "label": "Die width (mm)",
+      "help": "From the shop material page"
+     }
+    ]
+   }
+  },
+  {
+   "id": "B4",
+   "title": "Relief depth",
+   "clause": "Relief depth from the bend line equals the effective bend radius after bending plus 0.020 in.",
+   "source": {
+    "name": "SendCutSend, bending deformation guidelines",
+    "url": "https://sendcutsend.com/?p=97181",
+    "quality": "vendor guide",
+    "read": "fetched page"
+   },
+   "saved_llm_answer": {
+    "targets": [
+     "Relief"
+    ],
+    "measure": "relief_depth_past_tangent",
+    "cmp": ">=",
+    "limit": "r_eff+0.508",
+    "confidence": 0.6,
+    "rationale": "Needs the effective bend radius for this material and thickness. Low confidence on where depth is measured.",
+    "inputs": [
+     {
+      "id": "r_eff",
+      "label": "Effective bend radius (mm)",
+      "help": "From the shop material page"
+     }
+    ]
+   }
+  }
+ ]
+}
