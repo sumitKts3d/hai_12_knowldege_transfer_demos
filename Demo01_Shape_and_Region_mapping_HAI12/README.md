@@ -67,8 +67,8 @@ Requirements:
 3. Build and serve.
 
 **With CodeCraft (recommended):**
-- Run `build(target='01_Shape_and_Region_mapping_HAI12', product='visualize-web')`. This copies the `@ts3d-hoops` viewer packages into the folder and runs the Vite build.
-- Then run `serve_app(name='01_Shape_and_Region_mapping_HAI12', product='visualize-web', script='serve', port=3300)`. CodeCraft supplies `HOOPS_CONVERTER` and `HOOPS_LICENSE_FILE` to the server.
+- Run `build(target='Demo01_Shape_and_Region_mapping_HAI12', product='visualize-web')`. This copies the `@ts3d-hoops` viewer packages into the folder and runs the Vite build.
+- Then run `serve_app(name='Demo01_Shape_and_Region_mapping_HAI12', product='visualize-web', script='serve', port=3300)`. CodeCraft supplies `HOOPS_CONVERTER` and `HOOPS_LICENSE_FILE` to the server.
 
 **Without CodeCraft:**
 1. Copy `web_viewer/@ts3d-hoops` from your HOOPS Visualize Web package into this folder.

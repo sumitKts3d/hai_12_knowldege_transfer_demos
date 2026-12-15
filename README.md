@@ -11,7 +11,7 @@ Each demo stands on its own, and later demos build on the earlier ones.
 
 | # | Demo | What it shows | Status |
 | --- | --- | --- | --- |
-| 01 | [Shape and region mapping](01_Shape_and_Region_mapping_HAI12/) | Shape search across libraries; automatic and user-selected region mapping between two parts | v1 |
+| 01 | [Shape and region mapping](Demo01_Shape_and_Region_mapping_HAI12/) | Shape search across libraries; automatic and user-selected region mapping between two parts | v1 |
 | 02 | *planned* | A first use case on top of the region map (inspection plan, setup and fixtures, CAE, sheet metal, injection moulding or PMI transfer) | — |
 | 03–05 | *planned* | Further use cases and the ontology layer (vocabulary, LLM link, rule books, release checks) once HOOPS AI support exists | — |
 
@@ -26,7 +26,7 @@ Demo 01 produces the inputs the use-case demos need: a target part, a similar so
 
 ## Conventions
 
-- **Folders:** one folder per demo, `NN_Name`, each with its own README, configuration example and port.
+- **Folders:** one folder per demo, `DemoNN_Name` (CodeCraft needs app names to start with a letter), each with its own README, configuration example and port.
 - **Not committed:**
   - Licenses and keys: `.env` and `config.json` are git-ignored; each demo ships `.env.example` and `config.example.json`.
   - Vendored HOOPS SDK packages (`@ts3d-hoops`), `node_modules`, `dist` and run-time `data/`.
