@@ -310,12 +310,12 @@ function renderRegions(last = null, kind = null, dropped = false) {
   const matched = [], missing = [];
   if (mapping?.bulk) {
     const b = mapping.bulk;
-    b.pairs.filter(both).sort((x, y) => y.score - x.score).forEach((p, i) => { p.label = 'R' + (i + 1); p.sel = null; matched.push(p); });
+    b.pairs.filter(both).sort((x, y) => y.score - x.score).forEach((p, i) => { p.label = 'P' + (i + 1); p.sel = null; matched.push(p); });
     b.pairs.filter((p) => !both(p)).forEach((p) => missing.push({ p, sel: null }));
   }
   (mapping?.sels || []).forEach((r, si) => {
     const ms = r.pairs.filter(both).sort((x, y) => y.score - x.score);
-    ms.forEach((p, j) => { p.label = 'S' + (si + 1) + (ms.length > 1 ? String.fromCharCode(97 + j) : ''); p.sel = si; matched.push(p); });
+    ms.forEach((p, j) => { p.label = 'PS' + (si + 1) + (ms.length > 1 ? String.fromCharCode(97 + j) : ''); p.sel = si; matched.push(p); });
     r.pairs.filter((p) => !both(p)).forEach((p) => missing.push({ p, sel: si }));
   });
   matched.forEach((p, i) => { p.color = PALETTE[i % PALETTE.length]; });
@@ -331,7 +331,7 @@ function renderRegions(last = null, kind = null, dropped = false) {
   if (last) {
     const m = last.pairs.filter(both).length;
     $('rstatus').className = 'status';
-    $('rstatus').textContent = (kind === 'sel' ? 'Selection S' + mapping.sels.length + ': ' + m + ' of ' + last.pairs.length + ' picked regions found on the source'
+    $('rstatus').textContent = (kind === 'sel' ? 'Selection PS' + mapping.sels.length + ': ' + m + ' of ' + last.pairs.length + ' picked regions found on the source'
       : m + ' of ' + last.pairs.length + ' source regions found on the target') + ' · ' + last.seconds.toFixed(1) + ' s · ' + total;
   } else $('rstatus').textContent = total;
   const ol = $('rlist');
@@ -798,7 +798,7 @@ function panel4() {
     if (sr) {
       const sd = diaMm(sr, ONTO.srcUnitMm);
       const fit = (a, b) => (a === b ? '<td class="c-pass">✓</td>' : '<td class="c-warn">≠</td>');
-      h += '<table class="cmpt"><tr><th></th><th>New part ' + escH(r.id) + '</th><th>Source ' + escH(sr.id) + '</th><th></th></tr>'
+      h += '<table class="cmpt"><tr><th></th><th>New part ' + escH(r.id) + '</th><th>Source ' + escH('S·' + sr.id) + '</th><th></th></tr>'
         + '<tr><td class="mut">Function</td><td>' + escH(r.tName) + '</td><td>' + escH(fname(ONTO.src, sr)) + '</td>' + fit(r.tName, fname(ONTO.src, sr)) + '</tr>'
         + '<tr><td class="mut">Size</td><td>' + (r.tSize != null ? 'Ø' + fm(r.tSize) : '–') + '</td><td>' + (sd != null ? 'Ø' + fm(sd) : '–') + '</td>' + fit(r.tSize, sd) + '</tr>'
         + '<tr><td class="mut">Surfaces</td><td>' + escH(r.t ? O.haiName(r.t) : '–') + '</td><td>' + escH(O.haiName(sr)) + '</td><td></td></tr></table>'
@@ -830,7 +830,7 @@ function workbench() {
   return tbl(['', 'New part region', '', 'Source region (HAI pair)', 'Score', 'Checks', 'Decision'], W.rows.map((r) => {
     const props = W.props.filter((p) => p.region === r.id), acc = props.filter(accepted).length, pend = props.filter(pending).length, all = props.length && acc === props.length;
     const ov = W.overrides[r.id], sr = ov === null ? null : ov || r.src;
-    const opts = (r.src ? [r.src] : []).concat(r.alts.filter((x) => x !== r.src)).map((x) => '<option value="' + x.id + '"' + (sr === x ? ' selected' : '') + '>' + escH(x.id + ' ' + fname(ONTO.src, x) + ' · ' + x.qif.chars.length + ' checks' + (x === r.src ? ' (HAI pair)' : '')) + '</option>').join('')
+    const opts = (r.src ? [r.src] : []).concat(r.alts.filter((x) => x !== r.src)).map((x) => '<option value="' + x.id + '"' + (sr === x ? ' selected' : '') + '>' + escH('S·' + x.id + ' ' + fname(ONTO.src, x) + ' · ' + x.qif.chars.length + ' checks' + (x === r.src ? ' (HAI pair)' : '')) + '</option>').join('')
       + '<option value="none"' + (sr ? '' : ' selected') + '>No source: suggest a new check</option>';
     const color = r.pair ? r.pair.color : '#8a96a8';
     const decision = all ? pill('pass', '✓ Accepted') + ' <button class="link" data-act="undo" data-id="' + escH(r.id) + '">Undo</button>'
@@ -951,11 +951,14 @@ const sideModel = (k) => (k === 'tview' ? ONTO.tgt : ONTO.src);
 const sidePart = (k) => (k === 'tview' ? current : currentHit);
 const sideBody = (k) => (mapping ? mapping.bodies[k === 'tview' ? 1 : 0] : 0);
 function pairOf(k, face) { return mapping ? (mapping.matched || []).find((p) => (k === 'tview' ? p.target : p.source).faces.includes(face)) || null : null; }
+// Labels: pairs are P1, P2 … (by HAI score) and PS1, PS2 … (from picked faces); a part's own regions (HAI region listing)
+// are shown with their side, T·R027 on the new part (target) and S·R010 on the known part (source).
+const sideId = (k, r) => (k === 'tview' ? 'T·' : 'S·') + r.id;
 function showTip(k, h) {
   const tip = $('tip');
   if (!h) { tip.style.display = 'none'; return; }
   const m = sideModel(k), r = m && h.body === sideBody(k) ? m.f2r.get(h.face) : null, p = pairOf(k, h.face);
-  const parts = [r ? r.id + ' · ' + fname(m, r) + ' · ' + O.haiName(r) : 'face ' + h.face];
+  const parts = [r ? sideId(k, r) + ' · ' + fname(m, r) + ' · ' + O.haiName(r) : 'face ' + h.face];
   if (r && k === 'sview' && r.qif?.chars.length) parts.push(r.qif.chars.length + ' QIF checks');
   if (p) parts.push('pair ' + p.label + ' (score ' + p.score.toFixed(3) + ')');
   const fr = $(k).getBoundingClientRect(), cr = $('center').getBoundingClientRect();
@@ -988,7 +991,7 @@ async function inspect(k, h) {
   let extra = '';
   if (k === 'sview' && r.qif) extra = r.qif.chars.length ? '<div class="chg on"><b>QIF on this region</b><br>' + r.qif.chars.map((c) => escH((c.designator ? c.designator + ' ' : '') + c.type + (c.nominal != null ? ' ' + fm(c.nominal) : '') + (c.zone != null ? ' ' + fm(c.zone) : '') + (c.drf?.length ? ' | ' + c.drf.join('|') : ''))).join('<br>') + '</div>' : '<div class="chg">No QIF check on this region.</div>';
   if (k === 'tview' && ONTO.wb && p) { const ps = ONTO.wb.props.filter((x) => x.region === p.label); extra = ps.length ? '<div class="chg on"><b>Proposed checks (' + escH(p.label) + ')</b><br>' + ps.map((x) => escH(x.type + ' ' + propSpec(x)) + (accepted(x) ? ' ✓' : '')).join('<br>') + '</div>' : ''; }
-  el.innerHTML = '<span class="x" data-act="closeinsp">✕</span><div class="side">' + (k === 'tview' ? 'New part · ' : 'Known part · ') + escH(part.name) + '</div><h4>' + escH(r.id) + '</h4>' + extra
+  el.innerHTML = '<span class="x" data-act="closeinsp">✕</span><div class="side">' + (k === 'tview' ? 'New part · ' : 'Known part · ') + escH(part.name) + '</div><h4>' + escH(sideId(k, r)) + '</h4>' + extra
     + '<table>' + rows.map(([a, b]) => '<tr><td>' + escH(a) + '</td><td>' + escH(b) + '</td></tr>').join('') + '</table>';
   placeInsp(k);
 }

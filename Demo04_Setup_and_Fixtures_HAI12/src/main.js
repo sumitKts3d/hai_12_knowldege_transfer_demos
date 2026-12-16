@@ -308,12 +308,12 @@ function renderRegions(last = null, kind = null, dropped = false) {
   const matched = [], missing = [];
   if (mapping?.bulk) {
     const b = mapping.bulk;
-    b.pairs.filter(both).sort((x, y) => y.score - x.score).forEach((p, i) => { p.label = 'R' + (i + 1); p.sel = null; matched.push(p); });
+    b.pairs.filter(both).sort((x, y) => y.score - x.score).forEach((p, i) => { p.label = 'P' + (i + 1); p.sel = null; matched.push(p); });
     b.pairs.filter((p) => !both(p)).forEach((p) => missing.push({ p, sel: null }));
   }
   (mapping?.sels || []).forEach((r, si) => {
     const ms = r.pairs.filter(both).sort((x, y) => y.score - x.score);
-    ms.forEach((p, j) => { p.label = 'S' + (si + 1) + (ms.length > 1 ? String.fromCharCode(97 + j) : ''); p.sel = si; matched.push(p); });
+    ms.forEach((p, j) => { p.label = 'PS' + (si + 1) + (ms.length > 1 ? String.fromCharCode(97 + j) : ''); p.sel = si; matched.push(p); });
     r.pairs.filter((p) => !both(p)).forEach((p) => missing.push({ p, sel: si }));
   });
   matched.forEach((p, i) => { p.color = PALETTE[i % PALETTE.length]; });
@@ -329,7 +329,7 @@ function renderRegions(last = null, kind = null, dropped = false) {
   if (last) {
     const m = last.pairs.filter(both).length;
     $('rstatus').className = 'status';
-    $('rstatus').textContent = (kind === 'sel' ? 'Selection S' + mapping.sels.length + ': ' + m + ' of ' + last.pairs.length + ' picked regions found on the source'
+    $('rstatus').textContent = (kind === 'sel' ? 'Selection PS' + mapping.sels.length + ': ' + m + ' of ' + last.pairs.length + ' picked regions found on the source'
       : m + ' of ' + last.pairs.length + ' source regions found on the target') + ' · ' + last.seconds.toFixed(1) + ' s · ' + total;
   } else $('rstatus').textContent = total;
   const ol = $('rlist');
@@ -696,13 +696,15 @@ async function loadModels() {
 }
 const fname = (m, r) => { const c = O.primary(m, r); return c ? (VOCAB?.concepts?.[c]?.label || c) : O.haiName(r); };
 const regsOf = (m, faces) => (m ? O.regionsOfFaces(m, faces) : []);
+// a known setup region (from the NC data) with its part, so plate P7 is not read as pair P7
+const vid = (v) => (ONTO.lib?.name || '').replace(/^MTC /, '') + ' ' + v.id;
 const boundOf = (srs) => srs.map((r) => ONTO.bind?.get(r.id)).filter(Boolean).sort((a, b) => b.s - a.s)[0]?.v || null;
 function ontRow(p) { // under each pair in the step 3 list: what the two regions are, and the known setup region on the source side
   if (!ONTO.ready || !ONTO.src || !ONTO.tgt) return null;
   const sr = regsOf(ONTO.src, p.source.faces), tr = regsOf(ONTO.tgt, p.target.faces), v = boundOf(sr);
   const div = document.createElement('div'); div.className = 'cline';
   div.innerHTML = '<span class="concept" style="background:#4b5d78">' + escH(sr[0] ? fname(ONTO.src, sr[0]) : '–') + '</span><span class="arrow">→</span><span class="concept" style="background:#256195">'
-    + escH(tr[0] ? fname(ONTO.tgt, tr[0]) : '–') + '</span>' + (v ? ' <span class="st2 pass">' + escH(v.id + ' ' + v.name) + ' · ' + v.ops.length + ' op' + (v.ops.length > 1 ? 's' : '') + '</span>' : ' <span class="mut small">no known setup</span>');
+    + escH(tr[0] ? fname(ONTO.tgt, tr[0]) : '–') + '</span>' + (v ? ' <span class="st2 pass">' + escH(vid(v) + ' ' + v.name) + ' · ' + v.ops.length + ' op' + (v.ops.length > 1 ? 's' : '') + '</span>' : ' <span class="mut small">no known setup</span>');
   return div;
 }
 function renderBindCard() {
@@ -716,7 +718,7 @@ function renderBindCard() {
   const byV = new Map(); for (const [rid, b] of ONTO.bind) { if (!byV.has(b.v.id)) byV.set(b.v.id, []); byV.get(b.v.id).push(rid); }
   const withOps = (mapping.matched || []).filter((p) => boundOf(regsOf(ONTO.src, p.source.faces))).length;
   el.innerHTML = H + '<div class="stats3"><div><b>' + [...byV.keys()].length + '/' + l.regions.filter((r) => r.ops.length).length + '</b><span>setup regions placed on HAI regions</span></div><div><b>' + ONTO.bind.size + '</b><span>HAI regions with a setup</span></div><div><b>' + withOps + '/' + (mapping.matched || []).length + '</b><span>pairs carry operations</span></div></div>'
-    + '<table class="cmpt" style="margin-top:6px"><tr><th>Known region</th><th>Operations</th><th>HAI regions</th></tr>' + l.regions.map((v) => '<tr><td><b>' + escH(v.id) + '</b> ' + escH(v.name) + '<div class="small mut">' + escH(v.desc) + '</div></td><td class="small">' + (v.ops.map((o) => escH(o.op)).join(', ') || '<span class="mut">none</span>') + '</td><td class="small">' + (byV.get(v.id)?.join(', ') || '<span class="mut">not found</span>') + '</td></tr>').join('') + '</table>'
+    + '<table class="cmpt" style="margin-top:6px"><tr><th>Known region</th><th>Operations</th><th>HAI regions</th></tr>' + l.regions.map((v) => '<tr><td><b>' + escH(vid(v)) + '</b> ' + escH(v.name) + '<div class="small mut">' + escH(v.desc) + '</div></td><td class="small">' + (v.ops.map((o) => escH(o.op)).join(', ') || '<span class="mut">none</span>') + '</td><td class="small">' + (byV.get(v.id)?.map((x) => 'S·' + x).join(', ') || '<span class="mut">not found</span>') + '</td></tr>').join('') + '</table>'
     + '<div class="note" style="margin-top:6px">Each region of the known part comes from its NC programs (tool, operation, tested speeds and feeds). It is placed on the HAI regions of the same family and size. Source unit: ' + (ONTO.srcUnitMm === 25.4 ? 'inch' : ONTO.srcUnitMm === 1 ? 'mm' : fm(ONTO.srcUnitMm) + ' mm') + ', target: ' + (ONTO.tgtUnitMm === 25.4 ? 'inch' : 'mm') + '; sizes below are in mm, tools in inch (as in the NC programs).</div>';
 }
 
@@ -858,7 +860,7 @@ function panel4() {
       + '<tr><td class="mut">Size</td><td>' + (r.size != null ? (r.kind === 'radius' ? 'R' : HOLE.has(r.kind) ? 'Ø' : 'w ') + fm(r.size, 2) + ' mm' : '–') + (r.count > 1 ? ' × ' + r.count : '') + '</td><td>' + (v?.size != null ? (v.kind === 'radius' ? 'R' : 'Ø') + fm(v.size, 2) + ' mm × ' + v.count : '–') + '</td></tr>'
       + '<tr><td class="mut">Depth</td><td>' + (r.depth != null ? fm(r.depth, 1) + ' mm' : '–') + '</td><td>' + (ONTO.lib?.id === 'PLATE' && HOLE.has(v?.kind) ? '4.5 mm (thru)' : '–') + '</td></tr>'
       + '<tr><td class="mut">Setup</td><td>' + escH(r.setup) + '</td><td>' + escH(v?.setup || '–') + '</td></tr></table>'
-      + '<div class="score">' + (r.pair ? 'HOOPS AI region score <b>' + r.score.toFixed(3) + '</b> ' : '') + PSTAT[r.status] + (W.overrides[r.id] !== undefined ? ' <span class="mut">(your choice)</span>' : r.byFamily ? ' <span class="mut">by family: ' + (r.pairV ? 'the HAI pair landed on ' + escH(r.pairV.id + ' ' + r.pairV.name) : 'no HAI pair') + '</span>' : '') + '</div></div>';
+      + '<div class="score">' + (r.pair ? 'HOOPS AI region score <b>' + r.score.toFixed(3) + '</b> ' : '') + PSTAT[r.status] + (W.overrides[r.id] !== undefined ? ' <span class="mut">(your choice)</span>' : r.byFamily ? ' <span class="mut">by family: ' + (r.pairV ? 'the HAI pair landed on ' + escH(vid(r.pairV) + ' ' + r.pairV.name) : 'no HAI pair') + '</span>' : '') + '</div></div>';
     const list = W.ops.filter((o) => o.region === r.id);
     h += '<div class="eyebrow">' + list.length + ' proposed operation' + (list.length === 1 ? '' : 's') + '</div>' + list.map(opcard).join('');
   }
@@ -880,14 +882,14 @@ function regionMap() {
   const W = ONTO.wb;
   return tbl(['', 'New part region', '', 'Setup could come from', 'Score', 'Operations', 'Decision'], W.rows.map((r) => {
     const ops = W.ops.filter((o) => o.region === r.id), acc = ops.filter(accepted).length, all = ops.length && acc === ops.length, v = r.src;
-    const opts = r.alts.map((x) => '<option value="' + x.id + '"' + (v === x ? ' selected' : '') + '>' + escH(x.id + ' ' + x.name + ' · ' + x.ops.length + ' ops' + (x === r.v ? (r.byFamily ? ' (by family)' : ' (HAI pair)') : '')) + '</option>').join('')
+    const opts = r.alts.map((x) => '<option value="' + x.id + '"' + (v === x ? ' selected' : '') + '>' + escH(vid(x) + ' ' + x.name + ' · ' + x.ops.length + ' ops' + (x === r.v ? (r.byFamily ? ' (by family)' : ' (HAI pair)') : '')) + '</option>').join('')
       + '<option value="none"' + (v ? '' : ' selected') + '>No source: plan in CAM</option>';
     const color = r.pair ? r.pair.color : '#8a96a8';
     const dec = all ? pill('pass', '✓ Accepted') + ' <button class="link" data-act="undo" data-id="' + escH(r.id) + '">Undo</button>'
       : '<button class="btn sm' + (ops.some(blocking) ? ' sec' : '') + '" data-act="acceptregion" data-id="' + escH(r.id) + '">Accept ' + ops.length + '</button>' + (acc ? ' <span class="mut">' + acc + '/' + ops.length + '</span>' : '');
     return '<tr data-act="selrow" data-id="' + escH(r.id) + '" class="' + (ONTO.sel === r.id ? 'sel' : '') + '"><td><span class="rid" style="background:' + color + '">' + escH(r.id) + '</span></td>'
       + '<td><b>' + escH(r.tName) + '</b><span class="rc-dim">' + escH(FAM[r.kind]) + (r.size != null ? ' · ' + (HOLE.has(r.kind) ? 'Ø' : r.kind === 'radius' ? 'R' : 'w ') + fm(r.size, 2) + ' mm' : '') + (r.depth != null ? ' · ' + fm(r.depth, 1) + ' deep' : '') + ' · ' + escH(r.setup) + '</span></td><td class="arrow">→</td>'
-      + '<td>' + (v ? '<b>' + escH(v.id + ' ' + v.name) + '</b><span class="rc-dim">' + escH(v.desc) + '</span>' : '<span class="mut">no known setup</span>') + '<select class="srcsel" data-act="srcpick" data-id="' + escH(r.id) + '">' + opts + '</select></td>'
+      + '<td>' + (v ? '<b>' + escH(vid(v) + ' ' + v.name) + '</b><span class="rc-dim">' + escH(v.desc) + '</span>' : '<span class="mut">no known setup</span>') + '<select class="srcsel" data-act="srcpick" data-id="' + escH(r.id) + '">' + opts + '</select></td>'
       + '<td>' + (r.pair ? '<span class="scorebar"><i style="width:' + Math.round(r.score * 100) + '%"></i></span>' + r.score.toFixed(2) : '–') + '<br>' + PSTAT[r.status] + '</td>'
       + '<td>' + ops.map((o) => escH(o.op)).join(', ') + (ops.some(blocking) ? '<br>' + [...new Set(ops.flatMap((o) => o.flags))].map((f) => '<span class="tag ' + FLAG[f][0] + '">' + FLAG[f][1] + '</span>').join(' ') : '') + '</td><td class="dec">' + dec + '</td></tr>';
   }).join(''));
@@ -1026,12 +1028,15 @@ const sideModel = (k) => (k === 'tview' ? ONTO.tgt : ONTO.src);
 const sidePart = (k) => (k === 'tview' ? current : currentHit);
 const sideBody = (k) => (mapping ? mapping.bodies[k === 'tview' ? 1 : 0] : 0);
 function pairOf(k, face) { return mapping ? (mapping.matched || []).find((p) => (k === 'tview' ? p.target : p.source).faces.includes(face)) || null : null; }
+// Labels: pairs are P1, P2 … (by HAI score) and PS1, PS2 … (from picked faces); a part's own regions (HAI region listing)
+// are shown with their side, T·R027 on the new part (target) and S·R010 on the known part (source).
+const sideId = (k, r) => (k === 'tview' ? 'T·' : 'S·') + r.id;
 function showTip(k, h) {
   const tip = $('tip');
   if (!h) { tip.style.display = 'none'; return; }
   const m = sideModel(k), r = m && h.body === sideBody(k) ? m.f2r.get(h.face) : null, p = pairOf(k, h.face);
-  const parts = [r ? r.id + ' · ' + fname(m, r) + ' · ' + O.haiName(r) : 'face ' + h.face];
-  const b = r && k === 'sview' ? ONTO.bind?.get(r.id) : null; if (b) parts.push('setup ' + b.v.id + ' ' + b.v.name);
+  const parts = [r ? sideId(k, r) + ' · ' + fname(m, r) + ' · ' + O.haiName(r) : 'face ' + h.face];
+  const b = r && k === 'sview' ? ONTO.bind?.get(r.id) : null; if (b) parts.push('setup ' + vid(b.v) + ' ' + b.v.name);
   if (p) parts.push('pair ' + p.label + ' (score ' + p.score.toFixed(3) + ')');
   const fr = $(k).getBoundingClientRect(), cr = $('center').getBoundingClientRect();
   tip.textContent = parts.join(' · ');
@@ -1061,10 +1066,10 @@ async function inspect(k, h) {
   const p = pairOf(k, h.face); if (p) rows.push(['HAI pair', p.label + ' · score ' + p.score.toFixed(3)]);
   let extra = '';
   const b = k === 'sview' ? ONTO.bind?.get(r.id) : null;
-  if (b) extra = '<div class="chg on"><b>Known setup: ' + escH(b.v.id + ' ' + b.v.name) + '</b><br>' + b.v.ops.map((o) => escH(o.op + ' · ' + toolOf(o).name)).join('<br>') + '</div>';
+  if (b) extra = '<div class="chg on"><b>Known setup: ' + escH(vid(b.v) + ' ' + b.v.name) + '</b><br>' + b.v.ops.map((o) => escH(o.op + ' · ' + toolOf(o).name)).join('<br>') + '</div>';
   else if (k === 'sview' && ONTO.ready) extra = '<div class="chg">No known setup on this region.</div>';
   if (k === 'tview' && ONTO.wb && p) { const os = ONTO.wb.ops.filter((x) => x.region === p.label); extra = os.length ? '<div class="chg on"><b>Proposed operations (' + escH(p.label) + ')</b><br>' + os.map((x) => escH(x.op + ' · ' + x.tool_name + (x.rpm ? ' · ' + x.rpm + ' rpm' : '')) + (accepted(x) ? ' ✓' : '')).join('<br>') + '</div>' : ''; }
-  el.innerHTML = '<span class="x" data-act="closeinsp">✕</span><div class="side">' + (k === 'tview' ? 'New part · ' : 'Known part · ') + escH(part.name) + '</div><h4>' + escH(r.id) + '</h4>' + extra
+  el.innerHTML = '<span class="x" data-act="closeinsp">✕</span><div class="side">' + (k === 'tview' ? 'New part · ' : 'Known part · ') + escH(part.name) + '</div><h4>' + escH(sideId(k, r)) + '</h4>' + extra
     + '<table>' + rows.map(([a, b2]) => '<tr><td>' + escH(a) + '</td><td>' + escH(b2) + '</td></tr>').join('') + '</table>';
   placeInsp(k);
 }

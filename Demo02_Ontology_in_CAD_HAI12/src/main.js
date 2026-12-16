@@ -306,12 +306,12 @@ function renderRegions(last = null, kind = null, dropped = false) {
   const matched = [], missing = [];
   if (mapping?.bulk) {
     const b = mapping.bulk;
-    b.pairs.filter(both).sort((x, y) => y.score - x.score).forEach((p, i) => { p.label = 'R' + (i + 1); p.sel = null; matched.push(p); });
+    b.pairs.filter(both).sort((x, y) => y.score - x.score).forEach((p, i) => { p.label = 'P' + (i + 1); p.sel = null; matched.push(p); });
     b.pairs.filter((p) => !both(p)).forEach((p) => missing.push({ p, sel: null }));
   }
   (mapping?.sels || []).forEach((r, si) => {
     const ms = r.pairs.filter(both).sort((x, y) => y.score - x.score);
-    ms.forEach((p, j) => { p.label = 'S' + (si + 1) + (ms.length > 1 ? String.fromCharCode(97 + j) : ''); p.sel = si; matched.push(p); });
+    ms.forEach((p, j) => { p.label = 'PS' + (si + 1) + (ms.length > 1 ? String.fromCharCode(97 + j) : ''); p.sel = si; matched.push(p); });
     r.pairs.filter((p) => !both(p)).forEach((p) => missing.push({ p, sel: si }));
   });
   matched.forEach((p, i) => { p.color = PALETTE[i % PALETTE.length]; });
@@ -327,7 +327,7 @@ function renderRegions(last = null, kind = null, dropped = false) {
   if (last) {
     const m = last.pairs.filter(both).length;
     $('rstatus').className = 'status';
-    $('rstatus').textContent = (kind === 'sel' ? 'Selection S' + mapping.sels.length + ': ' + m + ' of ' + last.pairs.length + ' picked regions found on the source'
+    $('rstatus').textContent = (kind === 'sel' ? 'Selection PS' + mapping.sels.length + ': ' + m + ' of ' + last.pairs.length + ' picked regions found on the source'
       : m + ' of ' + last.pairs.length + ' source regions found on the target') + ' · ' + last.seconds.toFixed(1) + ' s · ' + total;
   } else $('rstatus').textContent = total;
   const ol = $('rlist');
@@ -764,7 +764,7 @@ function panel6() {
     h += '<div class="rule ' + (ONTO.openIdx === id ? 'open cur' : '') + '"><div class="rh" data-act="ropen" data-id="' + id + '"><b class="small">' + escH(id) + ' · ' + escH(x.rule.title) + '</b><span style="margin-left:auto" class="row">'
       + (Object.entries(c).map(([k, v]) => '<span class="pill" style="background:' + ST_COL[k] + '">' + v + '</span>').join('') || '<span class="note">no regions match</span>') + '</span></div>'
       + '<div class="rb">' + (x.excluded ? '<div class="note">' + x.excluded + ' excluded by the vocabulary.</div>' : '')
-      + x.list.map((i) => '<div class="inst" data-act="inst" data-id="' + i.region + '" data-st="' + i.status + '"><span><b>' + escH(i.region) + '</b> <span class="mut">' + escH(conceptLabel(i.concept)) + '</span></span><span class="pill" style="background:' + ST_COL[i.status] + '">' + ST_LAB[i.status] + '</span><span class="mut" style="grid-column:1/3">'
+      + x.list.map((i) => '<div class="inst" data-act="inst" data-id="' + i.region + '" data-st="' + i.status + '"><span><b>' + escH('T·' + i.region) + '</b> <span class="mut">' + escH(conceptLabel(i.concept)) + '</span></span><span class="pill" style="background:' + ST_COL[i.status] + '">' + ST_LAB[i.status] + '</span><span class="mut" style="grid-column:1/3">'
         + (i.val == null ? 'no value' : O.fmt(i.val) + ' ' + i.unit) + ' ' + x.rm.m.cmp + ' ' + (i.limit != null ? O.fmt(i.limit) + ' ' + i.unit : '?') + (i.note ? ' · ' + escH(i.note) : '') + '</span></div>').join('') + '</div></div>';
   }
   if (miss.length) h += '<div class="card"><h3>' + miss.length + ' rule(s) not checked</h3>' + miss.map((r) => '<div class="small"><b>' + escH(r.id) + '</b> ' + escH(r.title) + ': ' + escH((ONTO.rmap[r.id] || {}).err || 'not mapped') + '</div>').join('') + '</div>';
@@ -914,13 +914,16 @@ function pairOf(k, face) {
   if (!mapping) return null;
   return (mapping.matched || []).find((p) => (k === 'tview' ? p.target : p.source).faces.includes(face)) || null;
 }
+// Labels: pairs are P1, P2 … (by HAI score) and PS1, PS2 … (from picked faces); a part's own regions (HAI region listing)
+// are shown with their side, T·R027 on the new part (target) and S·R010 on the known part (source).
+const sideId = (k, r) => (k === 'tview' ? 'T·' : 'S·') + r.id;
 function showTip(k, h) {
   const tip = $('tip');
   if (!h) { tip.style.display = 'none'; return; }
   const m = sideModel(k), r = m && h.body === sideBody(k) ? m.f2r.get(h.face) : null, p = pairOf(k, h.face);
   const parts = [];
   if (r) {
-    parts.push(r.id + ' · ' + O.haiName(r));
+    parts.push(sideId(k, r) + ' · ' + O.haiName(r));
     const c = ONTO.connected && ONTO.ont ? O.primary(m, r) : null;
     if (c) parts.push(conceptLabel(c));
   } else parts.push('face ' + h.face);
@@ -975,7 +978,7 @@ async function inspect(k, h) {
         + (rules === null ? 'load a rulebook (step 5)' : rules.length ? rules.join(', ') : 'none') + '</b>' + (res.length ? '<br>Checks: <b>' + escH(res.join(', ')) + '</b>' : '')
         : 'Ontology is off: no vocabulary, no rules. Switch it on to see the difference.') + '</div>';
   }
-  el.innerHTML = '<span class="x" data-act="closeinsp">✕</span><div class="side">' + (k === 'tview' ? 'Target · ' : 'Similar part · ') + escH(part.name) + '</div><h4>' + escH(r.id) + '</h4>' + chg
+  el.innerHTML = '<span class="x" data-act="closeinsp">✕</span><div class="side">' + (k === 'tview' ? 'Target · ' : 'Similar part · ') + escH(part.name) + '</div><h4>' + escH(sideId(k, r)) + '</h4>' + chg
     + '<table>' + rows.map(([a, b]) => '<tr><td>' + escH(a) + '</td><td>' + escH(b) + '</td></tr>').join('') + '</table>';
   placeInsp(k);
 }

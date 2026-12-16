@@ -342,12 +342,12 @@ function renderRegions(last = null, kind = null, dropped = false) {
   const matched = [], missing = [];
   if (mapping?.bulk) {
     const b = mapping.bulk;
-    b.pairs.filter(both).sort((x, y) => y.score - x.score).forEach((p, i) => { p.label = 'R' + (i + 1); p.sel = null; matched.push(p); });
+    b.pairs.filter(both).sort((x, y) => y.score - x.score).forEach((p, i) => { p.label = 'P' + (i + 1); p.sel = null; matched.push(p); });
     b.pairs.filter((p) => !both(p)).forEach((p) => missing.push({ p, sel: null }));
   }
   (mapping?.sels || []).forEach((r, si) => {
     const ms = r.pairs.filter(both).sort((x, y) => y.score - x.score);
-    ms.forEach((p, j) => { p.label = 'S' + (si + 1) + (ms.length > 1 ? String.fromCharCode(97 + j) : ''); p.sel = si; matched.push(p); });
+    ms.forEach((p, j) => { p.label = 'PS' + (si + 1) + (ms.length > 1 ? String.fromCharCode(97 + j) : ''); p.sel = si; matched.push(p); });
     r.pairs.filter((p) => !both(p)).forEach((p) => missing.push({ p, sel: si }));
   });
   matched.forEach((p, i) => { p.color = PALETTE[i % PALETTE.length]; });
@@ -363,7 +363,7 @@ function renderRegions(last = null, kind = null, dropped = false) {
   if (last) {
     const m = last.pairs.filter(both).length;
     $('rstatus').className = 'status';
-    $('rstatus').textContent = (kind === 'sel' ? 'Selection S' + mapping.sels.length + ': ' + m + ' of ' + last.pairs.length + ' picked regions found on the source'
+    $('rstatus').textContent = (kind === 'sel' ? 'Selection PS' + mapping.sels.length + ': ' + m + ' of ' + last.pairs.length + ' picked regions found on the source'
       : m + ' of ' + last.pairs.length + ' source regions found on the target') + ' · ' + last.seconds.toFixed(1) + ' s · ' + total;
   } else $('rstatus').textContent = total;
   const ol = $('rlist');
