@@ -89,6 +89,17 @@ function libDataset(lib) {
   return lib._ds;
 }
 // the dataset flow that holds this CAD file, if any library encoded it once
+// HOOPS AI 1.2 reads some parts back from an encode-once library dataset with a missing body index (int(None) in
+// records.py from_parts_row). haiFlow() then encodes the part on its own (cached in data/corpora) and retries once.
+const FLOW_BUG = /from_parts_row|NoneType/;
+async function haiFlow(req, ms) {
+  try { return await hai(req, ms); }
+  catch (e) {
+    if (!FLOW_BUG.test(String(e.message)) || !(req.flow || req.source_flow || req.target_flow || req.query_flow || req.other_flow)) throw e;
+    console.warn('[hai] dataset read failed, encoding the parts on their own:', e.message);
+    return hai({ ...req, flow: null, source_flow: null, target_flow: null, query_flow: null, other_flow: null }, ms);
+  }
+}
 const flowFor = (file) => { for (const l of LIBRARIES) { const d = libDataset(l); if (d && d.files.has(norm(file))) return d.flow; } return null; };
 // thumbnails stored by the flow (export_visualization): find them by file name under the library's dataset folder
 function thumbFor(lib, png) {
@@ -340,7 +351,7 @@ async function api(req, res, url) {
     if (!src || !tgt) return json(res, 404, { error: 'Unknown part' });
     for (const x of [src, tgt]) if (!fs.existsSync(x.file)) return json(res, 409, { error: 'Region mapping needs the CAD file, which is not on this computer: ' + x.name });
     const t0 = Date.now();
-    const r = await hai({ cmd: 'map_parts', source: src.file, target: tgt.file, limit: Math.min(Number(body.limit) || 20, 40),
+    const r = await haiFlow({ cmd: 'map_parts', source: src.file, target: tgt.file, limit: Math.min(Number(body.limit) || 20, 40),
       source_body: Number(body.sourceBody) || 0, target_body: 0, source_flow: flowFor(src.file), target_flow: flowFor(tgt.file),
       source_dir: path.join(DATA, 'corpora', src.id), target_dir: path.join(DATA, 'corpora', tgt.id) }, 20 * 60 * 1000);
     return json(res, 200, { source: src.name, target: tgt.name, seconds: (Date.now() - t0) / 1000, ...r });
@@ -350,7 +361,7 @@ async function api(req, res, url) {
     if (!x) return json(res, 404, { error: 'Unknown part' });
     if (!fs.existsSync(x.file)) return json(res, 409, { error: 'Region facts need the CAD file, which is not on this computer: ' + x.name });
     const t0 = Date.now();
-    const r = await hai({ cmd: 'facts', cad: x.file, body: Number(url.searchParams.get('body')) || 0, flow: flowFor(x.file),
+    const r = await haiFlow({ cmd: 'facts', cad: x.file, body: Number(url.searchParams.get('body')) || 0, flow: flowFor(x.file),
       dir: path.join(DATA, 'corpora', x.id) }, 20 * 60 * 1000);
     return json(res, 200, { name: x.name, seconds: (Date.now() - t0) / 1000, ...r });
   }
@@ -362,7 +373,7 @@ async function api(req, res, url) {
     const faces = (body.faces || []).map(Number).filter(Number.isInteger);
     if (!faces.length) return json(res, 400, { error: 'Pick at least one face on the target' });
     const t0 = Date.now();
-    const r = await hai({ cmd: 'map_selection', query: tgt.file, other: src.file, faces, query_body: Number(body.targetBody) || 0,
+    const r = await haiFlow({ cmd: 'map_selection', query: tgt.file, other: src.file, faces, query_body: Number(body.targetBody) || 0,
       other_body: Number(body.sourceBody) || 0, query_dir: path.join(DATA, 'corpora', tgt.id), other_dir: path.join(DATA, 'corpora', src.id),
       query_flow: flowFor(tgt.file), other_flow: flowFor(src.file) }, 20 * 60 * 1000);
     // the worker answers query -> other (target -> source); turn it round so 'source' is always the similar part

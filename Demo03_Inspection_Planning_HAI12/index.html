@@ -21,7 +21,7 @@
       <section id="center">
         <div id="vbar">
           <label class="vchk" title="Keep the target and the similar part seen from the same direction and zoom (relative to each part's size)"><input type="checkbox" id="syncCam" checked> Sync cameras</label>
-          <label class="vchk" title="Line the parts up by their own shape (longest side, middle side, normal) instead of the axes of their CAD files"><input type="checkbox" id="alignCam" checked> Align by part shape</label>
+          <label class="vchk" title="The frame each camera is expressed in: HAI pairs turns the known part so that the regions HAI paired face the same way; part shape uses each part's longest, middle and thin sides; file axes uses the CAD files' axes">Align by <select id="alignCam"><option value="pairs" selected>HAI pairs</option><option value="shape">part shape</option><option value="file">file axes</option></select></label><span class="vhint" id="alignNote"></span><button class="btn sm sec" id="copyL" title="Set the new part's view on the known part (once)">Copy view →</button><button class="btn sm sec" id="copyR" title="Set the known part's view on the new part (once)">← Copy view</button>
           <label class="vchk" title="Show the axis triad of each part (the axes of its CAD file)"><input type="checkbox" id="triad" checked> Axis triad</label>
           <span class="vhint">Left: the new part · Right: the known part whose QIF plan is reused</span>
         </div>

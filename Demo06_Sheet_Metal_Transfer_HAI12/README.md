@@ -45,6 +45,8 @@ The source is always HAI's own top hit; it is never forced. Scores are from the 
 | NEW-Z-100 ← Z bracket | SM-Z-80 (0.80) | One PEM nut carries over; the second, new one is proposed and waits for you |
 | NEW-L-150 ← L bracket | SM-L-80-T15 (0.84), then SM-L-120 (0.83) | Shape search does not see gauge. The 1.5 mm part ranks first: die, punch radius and holes change (0 of 6 carried). The 2 mm SM-L-120 carries 5 of 6 |
 
+The search can also run over the shared libraries of Demo 01: NIST, CADSynth100, FabWave and the folders added there (`sharedDataDir` in `config.json`, read-only). Only the sheet-metal library has process records.
+
 The library also lists the IoT chassis of Demo 02 (`chassis_base`, `chassis_cover`) as real new jobs. They score below 0.43 against the family, so few items have a counterpart.
 
 ## Data and rules

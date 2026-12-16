@@ -104,9 +104,9 @@ const FLOW_BUG = /from_parts_row|NoneType/;
 async function haiFlow(req, ms) {
   try { return await hai(req, ms); }
   catch (e) {
-    if (!FLOW_BUG.test(String(e.message)) || !(req.flow || req.source_flow || req.target_flow)) throw e;
+    if (!FLOW_BUG.test(String(e.message)) || !(req.flow || req.source_flow || req.target_flow || req.query_flow || req.other_flow)) throw e;
     console.warn('[hai] dataset read failed, encoding the parts on their own:', e.message);
-    return hai({ ...req, flow: null, source_flow: null, target_flow: null }, ms);
+    return hai({ ...req, flow: null, source_flow: null, target_flow: null, query_flow: null, other_flow: null }, ms);
   }
 }
 const flowFor = (file) => { for (const l of LIBRARIES) { const d = libDataset(l); if (d && d.files.has(norm(file))) return d.flow; } return null; };

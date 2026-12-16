@@ -33,12 +33,20 @@ const INDEX = process.env.HAI_INDEX || cfg.nistIndexFile || path.join(DATA, 'ind
 
 // Source libraries the search can run against. folder: STEP files we can index and list as targets.
 // images: viewable models shipped with a prebuilt store (FabWave), used when the CAD file is not on this computer.
+// Shared libraries (NIST, CADSynth100, FabWave, and the folders added in Demo 01) keep their indexes and datasets in
+// Demo 01's data folder (sharedDataDir); this demo reads them there and writes its own caches under its data folder.
+const SHARED = path.resolve(APP, cfg.sharedDataDir || '../Demo01_Shape_and_Region_mapping_HAI12/data');
 const LIBRARIES = [
   // Sheet metal (Demo 06): parts the shop has made, with their process (bends, tooling, cuts, hardware, blank), and new jobs.
   // Both are a generated part family (tools/sheetmetal/gen_parts.py); the IoT chassis of Demo 02 is added as a real new job.
   { id: 'smknown', name: 'Sheet-metal parts with known process', index: path.join(DATA, 'index', 'sm_known.faiss'), folder: path.join(APP, 'samples', 'sheetmetal', 'known'), buildable: true },
   { id: 'smnew', name: 'New sheet-metal jobs', folder: path.join(APP, 'samples', 'sheetmetal', 'new'), targetsOnly: true },
   { id: 'smchassis', name: 'IoT chassis (real)', folder: path.resolve(APP, cfg.chassisFolder || '../Demo02_Ontology_in_CAD_HAI12/samples/sheetmetal'), targetsOnly: true },
+  { id: 'nist', name: 'NIST demo set (one copy per part)', index: path.join(SHARED, 'index', 'nist_demo.faiss'), folder: LIB, dataRoot: SHARED },
+  { id: 'cadsynth', name: 'CADSynth100 machined parts', index: path.join(SHARED, 'index', 'cadsynth100.faiss'),
+    folder: PKG && path.join(PKG, 'cadfiles', 'cadsynth100', 'step'), dataRoot: SHARED },
+  { id: 'fabwave', name: 'FabWave standard parts', index: PKG && path.join(PKG, 'vectorstores', 'fabwave_signal_v3', 'fabwave_signal_v3.faiss'),
+    images: PKG && path.join(PKG, 'vectorstores', 'fabwave_signal_v3', 'images') },
 ].filter((l) => (l.folder && fs.existsSync(l.folder)) || (l.index && fs.existsSync(l.index))); // hide what is not configured here
 // FabWave keeps parts as <category>\\STEP\\<uuid>.stp: show the category, not the 'STEP' folder
 const categoryOf = (f) => { const parts = path.dirname(f).split(/[\\/]/); const i = parts.findLastIndex((x) => !/step|raw data/i.test(x)); return (parts[i] || '').replace(/_/g, ' '); };
@@ -47,6 +55,8 @@ const userLibFile = path.join(DATA, 'libraries.json');
 const userLibs = fs.existsSync(userLibFile) ? JSON.parse(fs.readFileSync(userLibFile, 'utf8')) : [];
 const saveUserLibs = () => fs.writeFileSync(userLibFile, JSON.stringify(userLibs, null, 2));
 for (const u of userLibs) LIBRARIES.push({ ...u, index: path.join(DATA, 'index', u.id + '.faiss'), buildable: true, user: true, recursive: true });
+// Demo 01's own added folders, read-only here (indexed there)
+try { for (const u of JSON.parse(fs.readFileSync(path.join(SHARED, 'libraries.json'), 'utf8'))) if (!LIBRARIES.some((l) => l.id === u.id)) LIBRARIES.push({ ...u, index: path.join(SHARED, 'index', u.id + '.faiss'), dataRoot: SHARED, user: false, recursive: true }); } catch { /* none */ }
 const libById = (id) => LIBRARIES.find((l) => l.id === id);
 // HOOPS AI errors in words a user can act on (the raw Python text stays in the server log)
 function haiMessage(e, name) {
@@ -60,7 +70,7 @@ function haiMessage(e, name) {
 
 // Encode-once libraries (find_and_transfer.ipynb): data/datasets/<id>/library.json = {flow, files}. The flow's dataset
 // serves the search index, the thumbnails and region matching. Libraries indexed the old way have no library.json.
-const datasetDir = (lib) => path.join(DATA, 'datasets', lib.id);
+const datasetDir = (lib) => path.join(lib.dataRoot || DATA, 'datasets', lib.id);
 const norm = (f) => path.resolve(f).toLowerCase();
 function libDataset(lib) {
   if (lib._ds !== undefined) return lib._ds;
@@ -76,9 +86,9 @@ const FLOW_BUG = /from_parts_row|NoneType/;
 async function haiFlow(req, ms) {
   try { return await hai(req, ms); }
   catch (e) {
-    if (!FLOW_BUG.test(String(e.message)) || !(req.flow || req.source_flow || req.target_flow)) throw e;
+    if (!FLOW_BUG.test(String(e.message)) || !(req.flow || req.source_flow || req.target_flow || req.query_flow || req.other_flow)) throw e;
     console.warn('[hai] dataset read failed, encoding the parts on their own:', e.message);
-    return hai({ ...req, flow: null, source_flow: null, target_flow: null }, ms);
+    return hai({ ...req, flow: null, source_flow: null, target_flow: null, query_flow: null, other_flow: null }, ms);
   }
 }
 const flowFor = (file) => { for (const l of LIBRARIES) { const d = libDataset(l); if (d && d.files.has(norm(file))) return d.flow; } return null; };

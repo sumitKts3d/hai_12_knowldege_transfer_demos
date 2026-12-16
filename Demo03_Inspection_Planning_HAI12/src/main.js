@@ -1,3 +1,4 @@
+import { createCamLink } from './camlink.js';
 import * as O from './ontology.js';
 import { predictTolerance, buildPlan } from './plan.js';
 // state of the inspection steps (Demo 03, see the end of this file)
@@ -20,7 +21,7 @@ window.addEventListener('message', (e) => {
     if ($(k).contentWindow !== e.source) continue;
     if (e.data?.viewerReady) { f.ready = true; f.waiters.splice(0).forEach((w) => w()); }
     if (e.data?.viewerReady) syncViewer(k);
-    if (e.data?.cam && $('syncCam').checked) { const o = k === 'tview' ? 'sview' : 'tview'; if (frames[o].ready) tell(o, { cmd: 'syncCam', cam: e.data.cam }); }
+    if (e.data?.cam) CAM.onCam(k, e.data.cam);
     if (e.data?.picks && k === 'tview') onPicks(e.data.picks);
     if (e.data && 'hover' in e.data) showTip(k, e.data.hover);
     if (e.data && 'clickFace' in e.data) inspect(k, e.data.clickFace);
@@ -307,6 +308,7 @@ function addMapping(r, kind, source, target) {
   }
   if (kind === 'bulk') mapping.bulk = r; else mapping.sels.push(r);
   renderRegions(r, kind, dropped);
+  if ($('alignCam').value === 'pairs') CAM.realign(); // the known part turned so the new pairs face the same way
   onMappingChanged();
 }
 function renderRegions(last = null, kind = null, dropped = false) {
@@ -428,8 +430,9 @@ async function paintPairs(focus) {
 function focusPair(i) {
   [...$('rlist').children].forEach((li, k) => li.classList.toggle('sel', i != null && k === i + 1));
   const p = i == null ? null : mapping.matched[i];
-  Promise.all([tell('sview', { cmd: 'focus', index: i, view: p ? p.source.view : null }),
-    tell('tview', { cmd: 'focus', index: i, view: p ? p.target.view : null })]);
+  const kd = CAM.keepDir(); // while linked, each camera moves to its own region but keeps the angle you look from
+  Promise.all([tell('sview', { cmd: 'focus', index: i, view: p ? { ...p.source.view, keepDir: kd } : null }),
+    tell('tview', { cmd: 'focus', index: i, view: p ? { ...p.target.view, keepDir: kd } : null })]).then(() => CAM.afterFocus());
 }
 async function checkNumbering(r) {
   const [s, t] = await Promise.all([tell('sview', { cmd: 'check', kinds: r.source_kinds, body: r.body_index?.[0] || 0 }),
@@ -539,20 +542,16 @@ function renderPanel() {
 // camera sync: on by default; each viewer sends its camera relative to its own part, the shell forwards it.
 // "Align by part shape": both viewers express the camera in their part's own frame (longest side, middle side, normal),
 // so parts modelled in different file orientations still line up. "Axis triad": the HVW triad of each part's file axes.
-const camOpts = () => ({ on: $('syncCam').checked, align: $('alignCam').checked });
-async function resync() {
-  if ($('syncCam').checked && frames.tview.ready && frames.sview.ready) { const c = await tell('tview', { cmd: 'camState' }); if (c) await tell('sview', { cmd: 'syncCam', cam: c }); }
-}
-async function syncViewer(k) {
-  await tell(k, { cmd: 'sync', ...camOpts() });
-  await tell(k, { cmd: 'triad', on: $('triad').checked });
-  const o = k === 'tview' ? 'sview' : 'tview';
-  if ($('syncCam').checked && frames[o].ready) { const c = await tell(o, { cmd: 'camState' }); if (c) await tell(k, { cmd: 'syncCam', cam: c }); }
-}
-for (const id of ['syncCam', 'alignCam']) $(id).addEventListener('change', async () => {
-  await Promise.all(['tview', 'sview'].filter((k) => frames[k].ready).map((k) => tell(k, { cmd: 'sync', ...camOpts() })));
-  await resync();
-});
+// camera link (camlink.js): Sync keeps the difference between the two views as you set it; Copy view sets one part's
+// view on the other once; Align by chooses the frame each camera is expressed in (HAI pairs, part shape, file axes)
+const CAM = createCamLink({ $, tell, frames, mapping: () => mapping });
+const camOpts = () => ({ on: $('syncCam').checked, align: $('alignCam').value !== 'file' });
+async function resync() { await CAM.realign(); }
+async function syncViewer(k) { await CAM.viewerReady(k); }
+$('syncCam').addEventListener('change', () => CAM.syncToggled());
+$('alignCam').addEventListener('change', () => CAM.realign());
+$('copyL').addEventListener('click', () => CAM.copy('tview'));
+$('copyR').addEventListener('click', () => CAM.copy('sview'));
 $('triad').addEventListener('change', () => Promise.all(['tview', 'sview'].filter((k) => frames[k].ready).map((k) => tell(k, { cmd: 'triad', on: $('triad').checked }))));
 // collapsible cards and the foldable step list (as Demo 02)
 const FOLDED = new Set();

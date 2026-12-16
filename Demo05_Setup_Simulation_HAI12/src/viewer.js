@@ -86,6 +86,7 @@ async function handle(d) {
   if (d.cmd === 'fixtureClear') return clearFixture();
   if (d.cmd === 'setCam') return setCam(d);
   if (d.cmd === 'triad') { await ready; const t = v.viewer.view.axisTriad; d.on ? await t.enable() : await t.disable(); return { triad: t.getEnabled() }; }
+  if (d.cmd === 'frame') { customR = d.R || null; if (d.align != null) alignOn = !!d.align; return { ok: true }; }
   if (d.cmd === 'camState') { await ready; return relCam(); }
   if (d.cmd === 'syncCam') { await ready; await applyRelCam(d.cam); return { ok: true }; }
   return null;
@@ -190,7 +191,7 @@ async function look(view) {
   const c = view.center;
   // look along the region's outward normal when it has one (a plane, a boss); a hole or a ring averages to no
   // normal, so keep the current viewing direction
-  let d = view.normal;
+  let d = view.keepDir ? null : view.normal; // keepDir: the shell keeps the angle you look from (linked cameras)
   if (!d) { const x = pos.x - tgt.x, y = pos.y - tgt.y, z = pos.z - tgt.z, l = Math.hypot(x, y, z) || 1; d = [x / l, y / l, z / l]; }
   else { // tilt a little off the normal, so the region's walls and its surroundings read as 3D
     const side = Math.abs(d[2]) < 0.9 ? [0, 0, 1] : [0, 1, 0];
@@ -301,6 +302,8 @@ hostEl.addEventListener('pointerup', async (e) => {
 // While a region pair is focused (look(view)), the camera is sent relative to that region (its centre, and a length of
 // 8 × its size) instead of the whole part, so orbiting around a region on one part orbits around its pair on the other.
 let syncOn = false, alignOn = true, muteUntil = 0, box = null, camQueued = false, anchor = null;
+// customR: a frame set by the shell (Align by HAI pairs: the known part turned onto the new part's frame)
+let customR = null;
 const frameOf = (B) => anchor || B;
 async function partBox() {
   if (box) return box;
@@ -314,8 +317,9 @@ async function partBox() {
   return box;
 }
 // world vector -> part frame, and back (R is orthonormal: its transpose is its inverse)
-const toPart = (B, w) => (alignOn ? B.R.map((r) => r[0] * w[0] + r[1] * w[1] + r[2] * w[2]) : w);
-const fromPart = (B, q) => (alignOn ? [0, 1, 2].map((k) => B.R[0][k] * q[0] + B.R[1][k] * q[1] + B.R[2][k] * q[2]) : q);
+const frameR = (B) => customR || (alignOn ? B.R : null);
+const toPart = (B, w) => { const R = frameR(B); return R ? R.map((r) => r[0] * w[0] + r[1] * w[1] + r[2] * w[2]) : w; };
+const fromPart = (B, q) => { const R = frameR(B); return R ? [0, 1, 2].map((k) => R[0][k] * q[0] + R[1][k] * q[1] + R[2][k] * q[2]) : q; };
 async function relCam() {
   const B = await partBox(), F = frameOf(B), cam = v.viewer.view.getCamera(), p = cam.getPosition(), t = cam.getTarget(), u = cam.getUp();
   return { dir: toPart(B, [(p.x - t.x) / F.d, (p.y - t.y) / F.d, (p.z - t.z) / F.d]), toff: toPart(B, [(t.x - F.c[0]) / F.d, (t.y - F.c[1]) / F.d, (t.z - F.c[2]) / F.d]),
