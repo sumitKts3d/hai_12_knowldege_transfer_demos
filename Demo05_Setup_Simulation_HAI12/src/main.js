@@ -1202,7 +1202,7 @@ function fitProgram(P, pf, side) {
   const u = P.unitMm, { ax, pref } = sideAxis(side), upIdx = pf.order[ax], other = pf.order.filter((i) => i !== upIdx);
   const pts = []; for (const o of P.ops) { const r = (o.dia || 0) * u / 2; for (const p of o.cut) for (let i = 0; i < p.length; i += 3 * Math.max(1, Math.floor(p.length / 600))) pts.push([p[i] * u, p[i + 1] * u, p[i + 2] * u, r]); }
   const holes = partHoles().filter((h) => Math.abs(h.a[upIdx]) > 0.99); // holes the spindle of this setup can reach
-  let best = null;
+  let best = null; const cands = [];
   for (const s of [1, -1]) for (const xi of other) for (const xs of [1, -1]) {
     const Z = unitAx(upIdx, s), X = unitAx(xi, xs), Y = cross3(Z, X); // part-frame directions of machine X, Y, Z
     const faceZ = s > 0 ? pf.max[upIdx] : pf.min[upIdx];
@@ -1221,10 +1221,77 @@ function fitProgram(P, pf, side) {
       }
       const holesHit = holes.length ? [...hit].filter((n) => n >= 3).length / holes.length : 0;
       const score = inside / (pts.length || 1) + holesHit + (s === pref ? 0.02 : 0);
-      if (!best || score > best.score) best = { score, X, Y, Z, o, inside: inside / (pts.length || 1), holesHit, holes: holes.length };
+      cands.push({ score, X, Y, Z, o, inside: inside / (pts.length || 1), holesHit, holes: holes.length, xi, yi, upIdx });
     }
   }
+  cands.sort((a, b) => b.score - a.score);
+  best = cands[0] || null;
+  // The corners and centre of the finished part are only a first guess for the program's origin (G54 is often set on the
+  // stock, a few mm outside the finished part). Register the program's hole features onto the HAI holes: the spot,
+  // drill and tap plunges and the circles milled by interpolation, matched to the hole axes in the setup plane. The
+  // closest few first guesses are refined and the one that lands the most features (then the smallest residual) wins.
+  const feats = holeFeatures(P), H2 = (c) => holes.map((h) => ({ x: h.p[c.xi], y: h.p[c.yi], r: h.r }));
+  if (feats.length >= 2 && holes.length) {
+    let top = null;
+    for (const c of cands.slice(0, 8)) {
+      const R = registerFeatures(c, feats, H2(c), u);
+      if (R && (!top || R.n > top.R.n || (R.n === top.R.n && R.rms < top.R.rms))) top = { c, R };
+    }
+    if (top && top.R.n >= 2) best = applyRegistration(top.c, top.R);
+  }
+  if (best) best.feats = feats.length;
   return best;
+}
+// hole features of a program, in its own frame (program units): plunges (a cut that only moves along Z: canned cycles,
+// spot, drill, tap) and closed circles (circular interpolation of a hole or a bore with an end mill)
+function holeFeatures(P) {
+  const out = [];
+  P.ops.forEach((o, ti) => {
+    for (const p of o.cut) {
+      const n = p.length / 3;
+      if (n === 2 && Math.abs(p[0] - p[3]) < 1e-4 && Math.abs(p[1] - p[4]) < 1e-4 && p[5] < p[2]) { out.push({ x: p[0], y: p[1], kind: 'plunge', tool: ti }); continue; }
+      if (n < 12) continue;
+      let cx = 0, cy = 0; for (let i = 0; i < p.length; i += 3) { cx += p[i]; cy += p[i + 1]; } cx /= n; cy /= n;
+      const rs = []; for (let i = 0; i < p.length; i += 3) rs.push(Math.hypot(p[i] - cx, p[i + 1] - cy));
+      const m = rs.reduce((a, v) => a + v, 0) / n, sd = Math.sqrt(rs.reduce((a, v) => a + (v - m) ** 2, 0) / n);
+      const closed = Math.hypot(p[0] - p[p.length - 3], p[1] - p[p.length - 2]) < Math.max(0.15 * m, 0.01);
+      if (m > 0 && closed && sd / m < 0.04) out.push({ x: cx, y: cy, kind: 'circle', tool: ti, r: m });
+    }
+  });
+  // one feature per position (a spot, a drill and a tap at the same hole count once)
+  return out.filter((f, i) => !out.slice(0, i).some((g) => Math.hypot(f.x - g.x, f.y - g.y) < 1e-3));
+}
+// iterative closest point in the setup plane: rotation (at most 3°) and translation that bring the program's hole
+// features onto the part's hole axes; the matching gate narrows from 6 mm to 1.5 mm
+function registerFeatures(c, feats, holes, u) {
+  const map = (f) => ({ x: c.o[c.xi] + (c.X[c.xi] * f.x + c.Y[c.xi] * f.y) * u, y: c.o[c.yi] + (c.X[c.yi] * f.x + c.Y[c.yi] * f.y) * u });
+  const base = feats.map(map);
+  let th = 0, tx = 0, ty = 0, pairs = [], cx = 0, cy = 0;
+  for (const gate of [6, 6, 4, 3, 2, 1.5, 1.5, 1.5]) {
+    const cs = Math.cos(th), sn = Math.sin(th);
+    const cur = base.map((q) => ({ x: cs * (q.x - cx) - sn * (q.y - cy) + cx + tx, y: sn * (q.x - cx) + cs * (q.y - cy) + cy + ty }));
+    pairs = [];
+    cur.forEach((q, i) => { let b = null, bd = gate; for (const h of holes) { const d = Math.hypot(q.x - h.x, q.y - h.y); if (d < bd) { bd = d; b = h; } } if (b) pairs.push([base[i], b]); });
+    if (pairs.length < 2) return pairs.length ? { th: 0, tx: pairs[0][1].x - pairs[0][0].x, ty: pairs[0][1].y - pairs[0][0].y, cx: 0, cy: 0, n: 1, rms: 0, of: feats.length } : null;
+    // 2D Kabsch about the centroid of the matched program features
+    const n = pairs.length, ax = pairs.reduce((a, [q]) => a + q.x, 0) / n, ay = pairs.reduce((a, [q]) => a + q.y, 0) / n,
+      bx = pairs.reduce((a, [, h]) => a + h.x, 0) / n, by = pairs.reduce((a, [, h]) => a + h.y, 0) / n;
+    let sxx = 0, sxy = 0; for (const [q, h] of pairs) { const px = q.x - ax, py = q.y - ay, hx = h.x - bx, hy = h.y - by; sxx += px * hx + py * hy; sxy += px * hy - py * hx; }
+    th = Math.atan2(sxy, sxx); if (Math.abs(th) > 3 * Math.PI / 180) th = 0;
+    cx = ax; cy = ay; tx = bx - ax; ty = by - ay;
+  }
+  const cs = Math.cos(th), sn = Math.sin(th);
+  const res = pairs.map(([q, h]) => Math.hypot(cs * (q.x - cx) - sn * (q.y - cy) + cx + tx - h.x, sn * (q.x - cx) + cs * (q.y - cy) + cy + ty - h.y));
+  return { th, tx, ty, cx, cy, n: pairs.length, rms: Math.sqrt(res.reduce((a, v) => a + v * v, 0) / res.length), max: Math.max(...res), of: feats.length };
+}
+// the registration applied to the program frame: origin moved and rotated in the setup plane, axes rotated
+function applyRegistration(c, R) {
+  const cs = Math.cos(R.th), sn = Math.sin(R.th), o = c.o.slice(), X = c.X.slice(), Y = c.Y.slice();
+  const rot = (v, pivot) => { const x = v[c.xi] - pivot[0], y = v[c.yi] - pivot[1]; return [cs * x - sn * y + pivot[0], sn * x + cs * y + pivot[1]]; };
+  const [ox, oy] = rot(o, [R.cx, R.cy]); o[c.xi] = ox + R.tx; o[c.yi] = oy + R.ty;
+  const [xx, xy] = rot(X, [0, 0]), [yx, yy] = rot(Y, [0, 0]); X[c.xi] = xx; X[c.yi] = xy; Y[c.xi] = yx; Y[c.yi] = yy;
+  const shift = Math.hypot(o[c.xi] - c.o[c.xi], o[c.yi] - c.o[c.yi]);
+  return { ...c, o, X, Y, reg: { n: R.n, of: R.of, rms: R.rms, max: R.max, deg: R.th * 180 / Math.PI, shift } };
 }
 const place = (F, u, x, y, z) => [0, 1, 2].map((k) => F.o[k] + (F.X[k] * x + F.Y[k] * y + F.Z[k] * z) * u);
 function groupsFor(P, F, setupIdx) {
@@ -1313,7 +1380,7 @@ function panel5() {
     const S = SIM.setups[SIM.cur];
     if (S?.prog) {
       h += '<div class="card"><h3>' + escH(S.label) + '</h3><div class="row wrap"><button class="btn sm" data-act="simplay">' + (SIM.playing ? 'Playing…' : '▶ Play') + '</button><button class="btn sm sec" data-act="simstop">■ Stop</button><button class="btn sm sec" data-act="simall">Whole program</button><label class="check"><input type="checkbox" data-act="simrapids"' + (SIM.rapids ? ' checked' : '') + '> Rapid moves</label></div>'
-        + '<div class="small mut" style="margin-top:4px">Placed on the part by fit: ' + Math.round(S.fit.inside * 100) + '% of the cut points fall on the part (grown by the tool radius)' + (S.fit.holes ? ', paths enter ' + Math.round(S.fit.holesHit * S.fit.holes) + ' of its ' + S.fit.holes + ' hole faces this spindle reaches (HAI facts)' : '') + ' · spindle along ' + ['X', 'Y', 'Z'][S.fit.Z.findIndex((v) => v)] + (S.fit.Z.find((v) => v) > 0 ? '+' : '−') + ' of the part · ' + (S.vise ? escH(S.vise.label) + ' (assumed)' : 'no vise model') + '</div>'
+        + '<div class="small mut" style="margin-top:4px">Placed on the part by fit: ' + Math.round(S.fit.inside * 100) + '% of the cut points fall on the part (grown by the tool radius)' + (S.fit.reg ? ', then registered on the HAI holes: ' + S.fit.reg.n + ' of ' + S.fit.reg.of + ' hole features of the program land on a hole axis (residual ' + fm(S.fit.reg.rms, 2) + ' mm rms, ' + fm(S.fit.reg.max, 2) + ' mm max; moved ' + fm(S.fit.reg.shift, 1) + ' mm' + (Math.abs(S.fit.reg.deg) > 0.01 ? ', turned ' + fm(S.fit.reg.deg, 2) + '°' : '') + ' from the first guess)' : S.fit.holes ? ', paths enter ' + Math.round(S.fit.holesHit * S.fit.holes) + ' of its ' + S.fit.holes + ' hole faces this spindle reaches (HAI facts); no hole features to register on' : '') + ' · spindle along ' + ['X', 'Y', 'Z'][S.fit.Z.findIndex((v) => v)] + (S.fit.Z.find((v) => v) > 0 ? '+' : '−') + ' of the part · ' + (S.vise ? escH(S.vise.label) + ' (assumed)' : 'no vise model') + '</div>'
         + '<table class="cmpt" style="margin-top:6px"><tr><th></th><th>Tool</th><th>rpm</th><th>ipm</th><th>Depth</th><th>Time</th></tr>' + S.prog.ops.map((o, i) => '<tr class="simrow' + (i === SIM.tool ? ' on' : '') + '" data-act="simtool" data-i="' + i + '"><td><i class="sw" style="background:rgb(' + TOOL_COL[i % TOOL_COL.length].join(',') + ')"></i></td><td><b>T' + o.tool + '</b> ' + escH(o.name) + '<div class="small mut">' + escH(o.kind) + ' · Ø' + inch(o.dia) + '</div></td><td>' + (o.rpm ?? '–') + '</td><td>' + (o.feed ?? '–') + '</td><td>' + (o.zMin != null ? inch(-o.zMin) : '–') + '</td><td>' + fmin(o.time) + '</td></tr>').join('')
         + '<tr><td></td><td><b>Total</b></td><td></td><td></td><td></td><td><b>' + fmin(S.prog.time) + '</b></td></tr></table>'
         + '<div class="small mut">Times are estimated from path length and feed (rapids at 400 ipm), not measured.</div></div>';
