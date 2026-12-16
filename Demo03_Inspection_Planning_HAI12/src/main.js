@@ -480,7 +480,7 @@ const TH = { 1: 'app', 2: 'hoops', 3: 'hoops', 4: 'app' };
 const STEPS = [['Add targets', 'External input · the new parts', 'e'], ['Find source parts', 'HAI does this · shape search, QIF check', 'h'],
   ['Find regions', 'HAI does this · region mapping + QIF link', 'h'], ['Example use', 'Application · reuse the inspection plan', 'a']];
 const PIPE = [
-  { t: 'New part', s: 'Geometry only, no PMI', cls: 'ext', on: [1], who: ['e', 'HE · input'] },
+  { t: 'New part', s: 'Geometry, PMI if present', cls: 'ext', on: [1], who: ['e', 'HE · input'] },
   { t: 'HAI shape search', s: 'Similar parts you already made', cls: 'hai', on: [2], who: ['h', 'HE + HAI Framework'] },
   { t: 'HAI region mapping', s: 'Paired regions + facts', cls: 'hai', on: [3], who: ['h', 'HE + HAI Framework'] },
   { t: 'Source QIF', s: 'Plan or results of the known part', cls: 'ext', on: [2, 3], who: ['e', 'APP content'] },
@@ -606,7 +606,28 @@ async function factsModel(id, body) {
 const v3 = { dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], len: (a) => Math.hypot(a[0], a[1], a[2]) };
 const unit = (a) => { const l = v3.len(a) || 1; return a.map((x) => x / l); };
 // each QIF feature -> the source regions whose faces carry it (geometry in model units; the QIF may be in another unit)
+// A QIF may be authored in another orientation than the CAD file it belongs to (NIST FTC 09: the QIF's X is the STEP's Z).
+// The 24 axis-aligned rotations are tried, the file's own frame first; the one that places the most features is kept.
+const ROTS = (() => { const out = []; const P = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
+  for (const p of P) for (const sx of [1, -1]) for (const sy of [1, -1]) for (const sz of [1, -1]) {
+    const R = [0, 1, 2].map((i) => [0, 1, 2].map((j) => (p[i] === j ? [sx, sy, sz][i] : 0)));
+    const det = R[0][0] * (R[1][1] * R[2][2] - R[1][2] * R[2][1]) - R[0][1] * (R[1][0] * R[2][2] - R[1][2] * R[2][0]) + R[0][2] * (R[1][0] * R[2][1] - R[1][1] * R[2][0]);
+    if (det > 0) out.push(R);
+  } return out; })();
 function attachQif(model, qif, partUnitMm) {
+  const rot = (R, v) => (v ? R.map((r) => r[0] * v[0] + r[1] * v[1] + r[2] * v[2]) : v);
+  const turned = (R) => ({ ...qif, features: qif.features.map((f) => (f.geo ? { ...f, geo: { ...f.geo, point: rot(R, f.geo.point), dir: rot(R, f.geo.dir), normal: rot(R, f.geo.normal) } } : f)) });
+  let best = null;
+  for (const R of ROTS) {
+    const st = attachQifIn(model, turned(R), partUnitMm);
+    if (!best || st.featsOn > best.st.featsOn) best = { R, st };
+    if (R === ROTS[0] && st.featsOn >= 0.6 * st.feats) break; // the file's own frame fits: keep it
+  }
+  const st = attachQifIn(model, turned(best.R), partUnitMm);
+  st.turned = best.R !== ROTS[0];
+  return st;
+}
+function attachQifIn(model, qif, partUnitMm) {
   const k = qif.unitMm / (partUnitMm || qif.unitMm), b = model.reg.parts[0].bbox || [0, 0, 0, 1, 1, 1];
   const diag = Math.hypot(b[3] - b[0], b[4] - b[1], b[5] - b[2]) || 1, tol = 2e-3 * diag + 1e-3;
   model.reg.regions.forEach((r) => { r.qif = { feats: [], chars: [] }; });
@@ -646,11 +667,14 @@ async function loadModels() {
   const key = mapping.key; ONTO.ready = false; ONTO.modelErr = null; renderQifMatch();
   try {
     if (!VOCAB) VOCAB = await api(VOCAB_URL);
-    const [sm, tm, q, tu] = await Promise.all([factsModel(mapping.src, mapping.bodies[0]), factsModel(mapping.tgt, mapping.bodies[1]), qifOf(mapping.src), unitOf(mapping.tgt)]);
+    const [sm, tm, q, tu, tq] = await Promise.all([factsModel(mapping.src, mapping.bodies[0]), factsModel(mapping.tgt, mapping.bodies[1]), qifOf(mapping.src), unitOf(mapping.tgt),
+      qifOf(mapping.tgt).catch(() => null)]); // the new part's own PMI (its QIF), when the file has one
     if (!mapping || mapping.key !== key) return;
     O.applyVocabulary(sm, VOCAB); O.applyVocabulary(tm, VOCAB);
     ONTO.src = sm; ONTO.tgt = tm; ONTO.tgtUnitMm = tu || 1; ONTO.tgtUnitKnown = !!tu; ONTO.srcUnitMm = q.partUnitMm || q.unitMm || 1;
     ONTO.qifStats = q.file ? attachQif(sm, q, q.partUnitMm) : null;
+    ONTO.tgtQif = tq && tq.file ? tq : null;
+    ONTO.tgtQifStats = ONTO.tgtQif ? attachQif(tm, tq, tq.partUnitMm) : null;
     ONTO.ready = true;
   } catch (e) { ONTO.modelErr = e.message; }
   renderQifMatch(); renderNavAndSteps(); renderRegions();
@@ -682,6 +706,8 @@ function renderQifMatch() {
   const withChecks = (mapping.matched || []).filter((p) => regsOf(ONTO.src, p.source.faces).some((r) => r.qif?.chars.length)).length;
   el.innerHTML = '<h3>QIF on the source’s regions</h3><div class="stats3"><div><b>' + s.featsOn + '/' + s.feats + '</b><span>QIF features placed on HAI regions</span></div><div><b>' + s.charsOn + '/' + s.chars + '</b><span>checks placed</span></div><div><b>' + withChecks + '/' + (mapping.matched || []).length + '</b><span>pairs carry checks</span></div></div>'
     + '<div class="note" style="margin-top:6px">Each QIF feature is placed on the source region whose cylinder axis and diameter, or plane and normal, it shares. Pairs then carry those checks onto the new part (step 4).'
+    + (ONTO.tgtQifStats ? ' The new part has its own PMI: ' + ONTO.tgtQifStats.charsOn + ' of its ' + ONTO.tgtQifStats.chars + ' characteristics sit on its HAI regions (' + escH(ONTO.tgtQif.file) + (ONTO.tgtQifStats.turned ? ', its QIF turned onto the CAD file’s axes' : '') + '); they set the nominal and tolerance of the matching checks.'
+      : ' The new part has no PMI (no QIF found): sizes come from its geometry, tolerances from the known part.')
     + (ONTO.srcUnitMm !== 1 || ONTO.tgtUnitMm !== 1 ? ' Units: source ' + (ONTO.srcUnitMm === 25.4 ? 'inch' : ONTO.srcUnitMm + ' mm') + ', target ' + (ONTO.tgtUnitMm === 25.4 ? 'inch' : ONTO.tgtUnitMm + ' mm') + '; sizes in the plan are in mm.' : '') + '</div>';
 }
 
@@ -689,7 +715,7 @@ function renderQifMatch() {
 const SIZE_TYPES = new Set(['Diameter', 'Length', 'Width', 'DistanceBetween', 'Radius', 'Depth']);
 const GDT_DEF = { Flatness: [0.05, []], Perpendicularity: [0.1, ['A']], Position: [0.1, ['A', 'B']], SurfaceProfile: [0.2, ['A']], Parallelism: [0.1, ['A']] };
 const GD = { Flatness: '⏥', Perpendicularity: '⟂', Position: '⌖', SurfaceProfile: '⌓', LineProfile: '⌒', Parallelism: '∥', Circularity: '○', Straightness: '—', Concentricity: '◎', CircularRunout: '↗', TotalRunout: '⌰', Angularity: '∠' };
-const FLAG = { size: 'size differs', nominal: 'confirm nominal', new: 'new check', unit: 'unit unknown' };
+const FLAG = { size: 'size differs', nominal: 'confirm nominal', new: 'new check', unit: 'unit unknown', pmionly: 'from PMI only' };
 const h32 = (s) => { let h = 2166136261; for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 const ppk = (seed) => ({ ppk: 1.2 + (h32(seed) % 100) / 100, fails: h32(seed + 'f') % 5 === 0 ? 1 : 0 });
 function kindOf(m, r) { // QIF feature kind for the plan, from the region's shape and concept
@@ -728,6 +754,34 @@ function buildWorkbench() {
   ONTO.sel = rows.find((r) => r.status !== 'new')?.id || rows[0]?.id || null;
 }
 function makeProposals(row) {
+  makeProposalsFromSource(row);
+  applyTargetPmi(row);
+}
+// The new part's own PMI (from its QIF, placed on its HAI regions as for the source): where it specifies a check the plan
+// proposes, its nominal and tolerance are the design intent and replace the transferred or predicted values (the known
+// part still gives the method, frequency and history). PMI checks the known part has no counterpart for are added, flagged.
+function applyTargetPmi(row) {
+  const W = ONTO.wb, T = ONTO.tgtQif; if (!T || !row.t?.qif?.chars.length) return;
+  const k = T.unitMm || 1, mm = (v) => (v == null ? null : Math.round(v * k * 10000) / 10000);
+  const chars = [...new Map(row.t.qif.chars.map((c) => [c.id, c])).values()], used = new Set();
+  const spec = (c) => (SIZE_TYPES.has(c.type) && c.zone == null ? { nominal: mm(c.nominal), plus: mm(c.plus ?? 0), minus: mm(c.minus ?? 0), zone: null, drf: [] }
+    : { nominal: null, plus: null, minus: null, zone: c.zone != null ? mm(c.zone) : (GDT_DEF[c.type]?.[0] ?? 0.1), drf: c.drf?.length ? c.drf : (GDT_DEF[c.type]?.[1] || []) });
+  for (const p of W.props.filter((x) => x.region === row.id)) {
+    const c = chars.find((x) => !used.has(x.id) && x.type === p.type); if (!c) continue;
+    used.add(c.id);
+    const v = spec(c), was = propSpec(p);
+    Object.assign(p, v, { fromPmi: true, pmiChar: (c.designator ? c.designator + ' · ' : '') + c.type, wasSpec: p.origin === 'transferred' ? was : null, manual: false, pred: null,
+      flags: (p.flags || []).filter((f) => !['size', 'nominal', 'unit', 'new'].includes(f)),
+      basis: 'Spec from the new part’s PMI' + (p.origin === 'transferred' ? ' · method and frequency from ' + (p.srcName || 'the known part') + ' · ' + p.basis.replace(/^From [^·]+· /, '').replace(/ · (size differs|nominal copied)[^·]*$/, '') : ' · no inspection history on the known part') });
+  }
+  let n = W.props.filter((x) => x.region === row.id).length;
+  for (const c of chars.filter((x) => !used.has(x.id))) {
+    W.props.push({ id: row.id + '.' + (++n), region: row.id, regionName: row.tName, type: c.type, feature: (c.designator ? c.designator + ' · ' : '') + c.type, ...spec(c),
+      freq: 'every part', flags: ['pmionly'], origin: 'pmi', fromPmi: true, pmiChar: (c.designator ? c.designator + ' · ' : '') + c.type, src: null, srcName: null, srcVals: null, pred: null,
+      basis: 'From the new part’s PMI · the known part has no such check here: no inspection history, every part until proven' });
+  }
+}
+function makeProposalsFromSource(row) {
   const W = ONTO.wb, S = ONTO.src, k = ONTO.srcQif?.unitMm || 1, sU = ONTO.srcUnitMm;
   W.props = W.props.filter((p) => p.region !== row.id);
   const ov = W.overrides[row.id];
@@ -772,6 +826,7 @@ const propSpec = (p) => (p.zone != null ? (GD[p.type] || '') + ' ' + (p.type ===
   : (/diam/i.test(p.type) ? 'Ø' : '') + (p.nominal != null ? fm(p.nominal) : '–') + ' ' + tolTxt(p.plus, p.minus));
 const PSTAT = { matched: pill('pass', 'Matched'), review: pill('warn', 'Review'), new: pill('mute', 'New') };
 function pnote(p) {
+  if (p.fromPmi) return '<span class="predtag">PMI</span> ' + escH(p.pmiChar || p.type) + ' on the new part' + (p.wasSpec ? ' · the known part’s plan had ' + escH(p.wasSpec) : '') + '.';
   const s = p.srcVals; if (!s) return '';
   if (p.type !== 'Diameter') return 'Nominal copied from the source. Set the new part’s value if it differs.';
   if (Math.abs((p.nominal ?? 0) - (s.nominal ?? 0)) < 1e-6) return 'Same diameter as the source: tolerance ' + tolTxt(s.plus, s.minus) + ' copied.';

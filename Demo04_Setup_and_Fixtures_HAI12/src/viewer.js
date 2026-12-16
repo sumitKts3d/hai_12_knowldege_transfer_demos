@@ -120,6 +120,9 @@ if (!model) {
 // ---- PMI: hidden by default, shown only when the PMI button is on ----------------------------
 // NodeType: PmiBody = 4, Pmi = 11. Hidden in the viewer, so one converted model serves both states.
 let pmiOn = false, pmiTries = 0;
+// PMI plays no part in this demo (only the Ontology and Inspection planning demos use it): the PMI the model carries is
+// kept hidden and there is no PMI button.
+const PMI_TOGGLE = false;
 async function applyPmi() {
   const m = v?.viewer?.model; if (!m) return;
   const ids = []; let seen = 0;
@@ -131,13 +134,14 @@ async function applyPmi() {
   };
   walk(m.getAbsoluteRootNode());
   const btn = document.getElementById('pmi-btn');
+  if (!PMI_TOGGLE) { if (ids.length) await m.setNodesVisibility(ids, false); else if (pmiTries++ < 20) setTimeout(applyPmi, 500); return; }
   if (!ids.length) { if (pmiTries++ < 20) setTimeout(applyPmi, 500); return; } // no PMI (yet): button stays hidden
   btn.hidden = false;
   btn.classList.toggle('on', pmiOn);
   btn.title = pmiOn ? 'PMI shown: click to hide' : 'PMI hidden: click to show';
   await m.setNodesVisibility(ids, pmiOn);
 }
-document.getElementById('pmi-btn').addEventListener('click', () => { pmiOn = !pmiOn; applyPmi(); });
+document.getElementById('pmi-btn')?.addEventListener('click', () => { pmiOn = !pmiOn; applyPmi(); });
 
 // ---- face numbering check -------------------------------------------------------------------
 // HOOPS AI names faces by B-rep index from its own load of the CAD file; colours are applied by index in this
