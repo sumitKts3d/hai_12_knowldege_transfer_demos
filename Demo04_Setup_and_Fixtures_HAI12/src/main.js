@@ -52,6 +52,8 @@ async function loadLibrary() {
   const lib = await api('/api/library');
   const sel = $('target');
   sel.innerHTML = '';
+  sel.add(new Option('Choose a new part…', '')); // nothing is loaded until the user picks a part (or an episode)
+  sel.options[0].disabled = true;
   const groups = {};
   for (const p of lib) {
     const g = p.group || 'Parts';
@@ -60,7 +62,7 @@ async function loadLibrary() {
   }
   if (!lib.length) status('No target parts found - see /api/status', true);
   else if (current && lib.some((p) => p.id === current.id)) sel.value = current.id; // keep the user's target
-  else selectTarget({ id: lib[0].id, name: lib[0].name });
+  else sel.value = '';
 }
 
 // Source libraries: NIST demo set, CADSynth100 (indexed here), FabWave (prebuilt SIGNAL_v3 store)
@@ -141,6 +143,7 @@ function selectTarget(part) {
 
 $('target').addEventListener('change', () => {
   const o = $('target').selectedOptions[0];
+  if (!o || !o.value) return;
   selectTarget({ id: o.value, name: o.textContent });
 });
 
