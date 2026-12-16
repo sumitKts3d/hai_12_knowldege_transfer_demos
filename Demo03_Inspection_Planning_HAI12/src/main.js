@@ -615,6 +615,7 @@ const ROTS = (() => { const out = []; const P = [[0, 1, 2], [0, 2, 1], [1, 0, 2]
     if (det > 0) out.push(R);
   } return out; })();
 function attachQif(model, qif, partUnitMm) {
+  if (qif.source === 'pmi') return attachByFaces(model, qif);
   const rot = (R, v) => (v ? R.map((r) => r[0] * v[0] + r[1] * v[1] + r[2] * v[2]) : v);
   const turned = (R) => ({ ...qif, features: qif.features.map((f) => (f.geo ? { ...f, geo: { ...f.geo, point: rot(R, f.geo.point), dir: rot(R, f.geo.dir), normal: rot(R, f.geo.normal) } } : f)) });
   let best = null;
@@ -626,6 +627,19 @@ function attachQif(model, qif, partUnitMm) {
   const st = attachQifIn(model, turned(best.R), partUnitMm);
   st.turned = best.R !== ROTS[0];
   return st;
+}
+// PMI read by HOOPS Exchange names the faces it applies to (the face numbering HOOPS AI uses): no geometry matching needed
+function attachByFaces(model, qif) {
+  model.reg.regions.forEach((r) => { r.qif = { feats: [], chars: [] }; });
+  const fRegions = new Map();
+  for (const f of qif.features) {
+    const rs = [...new Set((f.faces || []).map((x) => model.f2r.get(x)).filter(Boolean))];
+    fRegions.set(f.id, rs); for (const r of rs) r.qif.feats.push(f);
+  }
+  let charsOn = 0;
+  for (const c of qif.chars) { const rs = new Set(c.featIds.flatMap((id) => fRegions.get(id) || [])); if (rs.size) charsOn++; for (const r of rs) r.qif.chars.push(c); }
+  return { featsOn: [...fRegions.values()].filter((x) => x.length).length, feats: qif.features.length, charsOn, chars: qif.chars.length,
+    regions: model.reg.regions.filter((r) => r.qif.chars.length).length, byFaces: true };
 }
 function attachQifIn(model, qif, partUnitMm) {
   const k = qif.unitMm / (partUnitMm || qif.unitMm), b = model.reg.parts[0].bbox || [0, 0, 0, 1, 1, 1];
@@ -706,7 +720,7 @@ function renderQifMatch() {
   const withChecks = (mapping.matched || []).filter((p) => regsOf(ONTO.src, p.source.faces).some((r) => r.qif?.chars.length)).length;
   el.innerHTML = '<h3>QIF on the source’s regions</h3><div class="stats3"><div><b>' + s.featsOn + '/' + s.feats + '</b><span>QIF features placed on HAI regions</span></div><div><b>' + s.charsOn + '/' + s.chars + '</b><span>checks placed</span></div><div><b>' + withChecks + '/' + (mapping.matched || []).length + '</b><span>pairs carry checks</span></div></div>'
     + '<div class="note" style="margin-top:6px">Each QIF feature is placed on the source region whose cylinder axis and diameter, or plane and normal, it shares. Pairs then carry those checks onto the new part (step 4).'
-    + (ONTO.tgtQifStats ? ' The new part has its own PMI: ' + ONTO.tgtQifStats.charsOn + ' of its ' + ONTO.tgtQifStats.chars + ' characteristics sit on its HAI regions (' + escH(ONTO.tgtQif.file) + (ONTO.tgtQifStats.turned ? ', its QIF turned onto the CAD file’s axes' : '') + '); they set the nominal and tolerance of the matching checks.'
+    + (ONTO.tgtQifStats ? ' The new part has its own PMI: ' + ONTO.tgtQifStats.charsOn + ' of its ' + ONTO.tgtQifStats.chars + ' characteristics sit on its HAI regions (' + escH(ONTO.tgtQif.file) + (ONTO.tgtQifStats.turned ? ', its QIF turned onto the CAD file’s axes' : '') + (ONTO.tgtQifStats.byFaces ? '; no QIF file, so HOOPS Exchange read the semantic PMI from the CAD file, with the faces it applies to' : '') + '); they set the nominal and tolerance of the matching checks.'
       : ' The new part has no PMI (no QIF found): sizes come from its geometry, tolerances from the known part.')
     + (ONTO.srcUnitMm !== 1 || ONTO.tgtUnitMm !== 1 ? ' Units: source ' + (ONTO.srcUnitMm === 25.4 ? 'inch' : ONTO.srcUnitMm + ' mm') + ', target ' + (ONTO.tgtUnitMm === 25.4 ? 'inch' : ONTO.tgtUnitMm + ' mm') + '; sizes in the plan are in mm.' : '') + '</div>';
 }

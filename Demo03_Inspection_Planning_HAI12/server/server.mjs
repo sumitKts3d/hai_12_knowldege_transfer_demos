@@ -14,6 +14,7 @@ import crypto from 'node:crypto';
 import { spawn, execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { readQif, stepUnitMm, qifFor } from './inspection.mjs';
+import { readPmi } from './pmi.mjs';
 
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(APP, 'dist');
@@ -369,7 +370,14 @@ async function api(req, res, url) {
     const x = parts.get(url.searchParams.get('id'));
     if (!x) return json(res, 404, { error: 'Unknown part' });
     const partUnitMm = stepUnitMm(x.file), f = fs.existsSync(x.file) ? qifOf(x.file) : null;
-    if (!f) return json(res, 200, { file: null, partUnitMm, features: [], chars: [] });
+    if (!f) { // no QIF: read the semantic PMI of the CAD file itself with HOOPS Exchange (PRC2XML sample), when configured
+      const exe = process.env.HAI_PMI_READER || cfg.pmiReader;
+      if (exe && fs.existsSync(exe) && fs.existsSync(x.file)) {
+        try { const r = await readPmi(x.file, exe, path.join(DATA, 'pmi')); if (r.chars.length) return json(res, 200, { ...r, partUnitMm }); }
+        catch (e) { console.warn('[pmi]', e.message); }
+      }
+      return json(res, 200, { file: null, partUnitMm, features: [], chars: [] });
+    }
     try { return json(res, 200, { ...(await readQif(f)), file: path.basename(f), partUnitMm }); }
     catch (e) { return json(res, 422, { error: 'Could not read ' + path.basename(f) + ': ' + e.message }); }
   }

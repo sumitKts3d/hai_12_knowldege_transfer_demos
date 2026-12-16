@@ -58,3 +58,16 @@ How the QIF of a part is found:
 - HAI keeps file-native units (`length_unit_scale` is 1.0 for inch files, see ML-280). The app reads the STEP unit itself.
 - QIF features with no geometry (some profile and datum features) are not placed. Planes are matched by plane and normal within the region's box.
 - `public/ontology/libraries/machining-nist.json` names regions by function; no ontology switch or rulebook is shown. The `/api/llm` route, left over from Demo 02, is not used.
+
+## PMI of the new part (and of a known part without a QIF)
+
+Both parts bring their PMI. A part's QIF is used when there is one. Otherwise the server reads the semantic PMI from the CAD file
+itself with HOOPS Exchange: the Exchange sample `prc_model/PRC2XML` (built with CodeCraft) writes the model as XML, and
+`server/pmi.mjs` takes every dimension and feature control frame from it, with its value, tolerance, datums and the faces it
+applies to. Those face indices are HOOPS AI's own face numbers, so the characteristics land on the HAI regions directly.
+Set `pmiReader` in `config.json` to the built `PRC2XML.exe`; results are cached under `data/pmi`.
+
+In step 4, a check whose type the new part's PMI also specifies takes its nominal and tolerance from that PMI (tag **PMI**);
+the known part still gives the method, frequency and history. PMI characteristics with no counterpart on the known part are
+added as "from PMI only". NIST STC 07 (Box episode): 24 of 24 characteristics read and placed.
+
