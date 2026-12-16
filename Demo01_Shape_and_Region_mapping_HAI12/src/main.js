@@ -60,6 +60,9 @@ async function api(path, opts) {
   return j;
 }
 
+// Default target: chosen by HOOPS AI's own scores (SIGNAL v3 search of each NIST part over the NIST set, Dec 2026). CTC 02
+// finds FTC 07 at 0.515, the best pair of the set; the first part of the list (CTC 01) finds only 0.45.
+const DEFAULT_TARGET = 'nist_ctc_02_asme1_ap242-e2.stp';
 async function loadLibrary() {
   const lib = await api('/api/library');
   const sel = $('target');
@@ -72,7 +75,10 @@ async function loadLibrary() {
   }
   if (!lib.length) status('No target parts found - see /api/status', true);
   else if (current && lib.some((p) => p.id === current.id)) sel.value = current.id; // keep the user's target
-  else selectTarget({ id: lib[0].id, name: lib[0].name });
+  else { // first start: the NIST part with the best match in the NIST set (CTC 02 -> FTC 07, HAI score 0.515), else the first part
+    const d = lib.find((p) => p.name.toLowerCase() === DEFAULT_TARGET) || lib[0];
+    sel.value = d.id; selectTarget({ id: d.id, name: d.name });
+  }
 }
 
 // Source libraries: NIST demo set, CADSynth100 (indexed here), FabWave (prebuilt SIGNAL_v3 store)

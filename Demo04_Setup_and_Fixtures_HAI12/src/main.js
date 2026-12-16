@@ -452,12 +452,16 @@ loadLibraries().catch((e) => status(e.message, true));
 // target's size and depth, then a setup sheet. The setup knowledge comes from setup_tooling_transfer_v3 (public/setup).
 const VOCAB_URL = 'ontology/libraries/machining-nist.json'; // names regions by function (hole, slot, face...)
 const SETUP_URL = 'setup/mtc_setup.json';
+// Episodes are the pairs HOOPS AI itself ranks well (SIGNAL v3 search of every NIST CTC/FTC part over the MTC library,
+// Dec 2026): FTC 09 -> MTC plate 0.571 (cover 0.521), FTC 07 -> MTC box 0.616. Every other NIST part scores below 0.5
+// against the three MTC parts. The source is HAI's top hit; it is never forced.
 const EPISODES = {
-  ctc01: { name: 'NIST CTC 01 ← MTC library', lib: 'mtc', target: 'nist_ctc_01_asme1_ap242-e1.stp', source: 'nist_mtc_crada_plate_rev-A.stp',
-    note: 'A NIST test part as the new job; HAI searches the MTC parts whose NC setups are known (plate, box, cover).' },
-  ftc06: { name: 'NIST FTC 06 ← MTC library', lib: 'mtc', target: 'nist_ftc_06_asme1_ap242-e2.stp', source: 'nist_mtc_crada_plate_rev-A.stp',
-    note: 'A second NIST part, more holes and slots: most of its regions find a machined counterpart on the MTC plate.' },
+  ftc09: { name: 'NIST FTC 09 ← MTC plate', lib: 'mtc', target: 'nist_ftc_09_asme1_ap242-e1.stp',
+    note: 'A thin plate with holes, slots and a pocket: HAI ranks the MTC plate first (0.57), the part with the 20-plate NC experiment.' },
+  ftc07: { name: 'NIST FTC 07 ← MTC box', lib: 'mtc', target: 'nist_ftc_07_asme1_ap242-e2.stp',
+    note: 'A machined housing: HAI ranks the MTC box first (0.62), whose 5 NC setups (OP1–OP5) carry over.' },
 };
+const WEAK = 0.4; // below this HAI score the source is shown with a warning: few of its setups will fit
 const escH = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fm = (n, d = 3) => (n == null || isNaN(n) ? '–' : String(Math.round(Number(n) * 10 ** d) / 10 ** d));
 function toast(t) { const e = $('toast'); e.textContent = t; e.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => (e.style.opacity = 0), 2600); }
@@ -490,8 +494,6 @@ const setupReady = fetch(SETUP_URL).then((r) => r.json()).then((d) => { SETUP = 
 const setupOf = (name) => SETUP?.library.find((l) => stem(l.file) === stem(name)) || null;
 function hasSetup(h) { return !!setupOf(h?.name); }
 function markHits() { // a SETUP badge on search hits whose part has known NC setups
-  const want = ONTO.episode && !ONTO.epSrcDone ? EPISODES[ONTO.episode].source : null; // the episode's source (the plate: 20 NC programs)
-  if (want && shownHits.length) { const i = shownHits.findIndex((h) => stem(h.name) === stem(want)); if (i >= 0) { ONTO.epSrcDone = true; if (stem(currentHit?.name) !== stem(want)) setTimeout(() => hitRow(i)?.click(), 0); } }
   document.querySelectorAll('#hits li.hit').forEach((li, i) => {
     const h = shownHits[i]; if (!h || li.querySelector('.setpill') || !hasSetup(h)) return;
     const l = setupOf(h.name);
@@ -601,8 +603,9 @@ function renderSetupCard() {
   if (!currentHit) { el.innerHTML = '<h3>Source setups</h3><div class="note">Pick a similar part to see whether its NC setups are known.</div>'; return; }
   const l = ONTO.srcSetup;
   if (!l) { el.innerHTML = '<h3>Source setups · ' + escH(currentHit.name) + '</h3><div class="warnbox">No NC programs or setup data for this part: it has no setup to pass on. Pick a part marked <b>NC</b>.</div>'; return; }
-  const withOps = l.regions.filter((r) => r.ops.length).length;
+  const withOps = l.regions.filter((r) => r.ops.length).length, sc = currentHit.score;
   el.innerHTML = '<h3>Source setups · ' + escH(l.name) + '</h3>'
+    + (sc != null && sc < WEAK ? '<div class="warnbox">HOOPS AI scores this part only ' + sc.toFixed(2) + ' against the new part: it is not really similar, so few of its setups will fit. The library holds just the three MTC parts with known setups.</div>' : '')
     + '<div class="row wrap"><span class="cc new">' + l.nc + ' NC program' + (l.nc === 1 ? '' : 's') + '</span><span class="cc">' + l.parts + ' parts measured</span><span class="cc">' + withOps + ' of ' + l.regions.length + ' regions with operations</span><span class="cc">' + escH(l.dims) + '</span></div>'
     + '<table class="cmpt" style="margin-top:6px">' + (l.files || []).map((f) => '<tr><td class="mut">' + escH(f.kind) + '</td><td><code>' + escH(f.name) + '</code><div class="small mut">' + escH(f.detail) + '</div></td></tr>').join('') + '</table>'
     + ((l.observations || []).length ? '<div class="eyebrow" style="margin-top:8px">Operator notes</div><ul class="obs">' + l.observations.map((o) => '<li>' + escH(o) + '</li>').join('') + '</ul>' : '');

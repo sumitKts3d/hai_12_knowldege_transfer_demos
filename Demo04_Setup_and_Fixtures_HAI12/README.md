@@ -18,7 +18,7 @@ How step 4 builds each proposed operation:
 - **Setting:** the fastest speed and feed of the 20-plate experiment that never failed on the features cut by that tool. The full test grid is shown, and you can click a cell to use another setting.
 - **No usable pair:** when the HAI pair landed on another family (say, a hole on the engraving), or when no pair was found, the nearest known region of the same family is used. These rows are marked *by family* and need review.
 
-Episodes (step 1): NIST CTC 01 and NIST FTC 06 as new jobs. In both, the episode picks the MTC plate as the source (20 NC programs, 20 parts measured).
+Episodes (step 1) are the pairs HOOPS AI itself ranks well: **FTC 09 ← MTC plate** (0.571, the plate with the 20-plate experiment) and **FTC 07 ← MTC box** (0.616, 5 NC setups). Every other NIST part scores below 0.5 against the three MTC parts. The source is always HAI's top hit, and a source scoring below 0.4 is shown with a warning.
 
 ## Data
 
