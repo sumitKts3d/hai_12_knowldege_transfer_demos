@@ -655,13 +655,19 @@ async function loadModels() {
 }
 const fname = (m, r) => { const c = O.primary(m, r); return c ? (VOCAB?.concepts?.[c]?.label || c) : O.haiName(r); };
 const regsOf = (m, faces) => (m ? O.regionsOfFaces(m, faces) : []);
+// The two names come from the vocabulary, read on each part on its own; the pair comes from HOOPS AI. When they disagree on a
+// pair HAI scores well, the vocabulary is the weak part: say so instead of implying the knowledge does not fit.
+function namesDiffer(p, sr, tr) {
+  if (!sr || !tr || O.primary(ONTO.src, sr) === O.primary(ONTO.tgt, tr)) return '';
+  return ' <span class="namediff" title="HOOPS AI pairs these regions (score ' + p.score.toFixed(2) + '); the vocabulary names them differently on each part. Trust the pair; the names are the app\'s reading.">names differ</span>';
+}
 function ontRow(p) { // under each pair in the step 3 list: what the two regions are, and how many QIF checks the source side carries
   if (!ONTO.ready || !ONTO.src || !ONTO.tgt) return null;
   const sr = regsOf(ONTO.src, p.source.faces), tr = regsOf(ONTO.tgt, p.target.faces);
   const n = new Set(sr.flatMap((r) => r.qif?.chars || []).map((c) => c.id)).size;
   const div = document.createElement('div'); div.className = 'cline';
   div.innerHTML = '<span class="concept" style="background:#4b5d78">' + escH(sr[0] ? fname(ONTO.src, sr[0]) : '–') + '</span><span class="arrow">→</span><span class="concept" style="background:#256195">'
-    + escH(tr[0] ? fname(ONTO.tgt, tr[0]) : '–') + '</span>' + (n ? ' <span class="st2 pass">' + n + ' QIF check' + (n > 1 ? 's' : '') + '</span>' : ' <span class="mut small">no QIF check</span>');
+    + escH(tr[0] ? fname(ONTO.tgt, tr[0]) : '–') + '</span>' + namesDiffer(p, sr[0], tr[0]) + (n ? ' <span class="st2 pass">' + n + ' QIF check' + (n > 1 ? 's' : '') + '</span>' : ' <span class="mut small">no QIF check</span>');
   return div;
 }
 function renderQifMatch() {

@@ -310,6 +310,18 @@ function deriveMachining() {
     // only cone + cylinder faces (a drilled hole); larger compound regions with a cone are something else
     const ks = Object.keys(f.surface_kinds || {});
     p.cone_cyl_only = ks.length === 2 && ks.includes('cone') && ks.includes('cylinder') ? 1 : 0;
+    // concave cylinders of the region: on one shared axis (a counterbore) or side by side, parallel (a keyhole)
+    const cc = surf.filter((x) => x.kind === 'cylinder' && x.concave && x.axis && x.point && x.radius);
+    if (cc.length >= 2) {
+      const rmax = Math.max(...cc.map((x) => x.radius)), a0 = cc[0].axis;
+      const par = cc.every((x) => Math.abs(x.axis[0] * a0[0] + x.axis[1] * a0[1] + x.axis[2] * a0[2]) > 0.999);
+      const off = (x) => { const w = [0, 1, 2].map((i) => x.point[i] - cc[0].point[i]), t = w[0] * a0[0] + w[1] * a0[1] + w[2] * a0[2];
+        return Math.hypot(...w.map((v, i) => v - t * a0[i])); };
+      p.cyl_parallel = par ? 1 : 0;
+      p.coaxial_cyls = par && cc.every((x) => off(x) < 0.05 * rmax) ? 1 : 0;
+      p.cyl_radius_ratio = +(rmax / Math.min(...cc.map((x) => x.radius))).toFixed(3);
+      p.hole_diameter = +(2 * rmax).toFixed(4); // the largest concave cylinder: the hole of a keyhole or a counterbore
+    }
     // planes lying on the part's bounding box: the outer envelope of the stock
     p.on_envelope = surf.filter((x) => x.kind === 'plane' && x.axis && x.point).filter((x) => {
       const i = amax(x.axis); return Math.abs(Math.abs(x.axis[i]) - 1) < 1e-3 && Math.min(Math.abs(x.point[i] - b[i]), Math.abs(x.point[i] - b[i + 3])) < 1e-3 * Math.hypot(...ext) + 1e-6;

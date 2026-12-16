@@ -502,8 +502,8 @@ function markHits() { // a SETUP badge on search hits whose part has known NC se
 }
 new MutationObserver(() => markHits()).observe($('hits'), { childList: true });
 const FAM = { face: 'Faces', profile: 'Profile', csink: 'Countersinks', hole_s: 'Small holes', hole_m: 'Medium holes', hole_l: 'Large holes', slot: 'Slots',
-  radius: 'Radius', engrave: 'Engraving', cbore: 'Counterbores', pocket: 'Pockets', tap: 'Tapped holes', boss: 'Bosses', other: 'Other' };
-const HOLE = new Set(['hole_s', 'hole_m', 'hole_l', 'csink', 'cbore', 'tap']);
+  radius: 'Radius', keyhole: 'Keyholes', engrave: 'Engraving', cbore: 'Counterbores', pocket: 'Pockets', tap: 'Tapped holes', boss: 'Bosses', other: 'Other' };
+const HOLE = new Set(['hole_s', 'hole_m', 'hole_l', 'csink', 'cbore', 'tap', 'keyhole']);
 const OP_ORDER = ['Face', 'Rough & face', 'Finish walls', 'Rough pocket', 'Semi-finish', 'Finish corners', 'Contour', 'Circular interpolate', 'Slot mill', 'Countersink', 'Spot', 'Tap drill', 'Tap', 'Engrave', 'No source setup'];
 
 // ---- state helpers ----
@@ -633,6 +633,7 @@ function kindOf(r, u) {
   if (!r) return 'other';
   const p = r.params || {}, d = p.diameter ? p.diameter * u : null;
   if (has(r, 'Engraving', 'Cosmetic')) return 'engrave';
+  if (has(r, 'Keyhole')) return 'keyhole';
   if (has(r, 'CounterboredHole')) return 'cbore';
   const surf = r.facts?.surfaces || [];
   const cone = surf.some((x) => x.kind === 'cone' && x.concave && x.half_angle > 0.6 && x.half_angle < 0.95); // 90-120° countersink, not a drill tip
@@ -649,6 +650,7 @@ function kindOf(r, u) {
 }
 const sizeOf = (r, u, kind) => {
   const p = r?.params || {};
+  if (kind === 'keyhole') return p.hole_diameter ? p.hole_diameter * u : null; // a keyhole is sized by its round hole, not by the slot radius
   if (kind === 'csink' && !(r.facts?.surfaces || []).some((x) => x.kind === 'cylinder')) return null; // a cone alone: the hole size is on the next region
   if (HOLE.has(kind) || kind === 'radius') return p.diameter ? (kind === 'radius' ? p.diameter / 2 : p.diameter) * u : null;
   if (kind === 'slot' || kind === 'pocket') return p.width ? p.width * u : null;
@@ -665,10 +667,34 @@ function fit(v, kind, size) {
   if (v.size && size) { const want = v.kind === 'tap' ? v.size * 0.85 : v.size; s *= Math.max(0.15, 1 - Math.abs(Math.log(size / want)) * 2); }
   return s;
 }
+const holeKind = (d) => (d < 3.5 ? 'hole_s' : d < 8 ? 'hole_m' : 'hole_l');
+const bestOf = (lib, kind, size, only) => lib.regions.filter(only).map((v) => ({ v, s: fit(v, kind, size) })).sort((a, b) => b.s - a.s).find((x) => x.s > 0.3)?.v || null;
+// A keyhole has no region of its own in the NC data: its round hole and its slot radius were cut as two features (plate P6
+// Ø10 hole + P8 R2.5 keyhole radius). The app makes one known region of the two, carrying both operations.
+function keyholeOf(lib, holeD, slotR) {
+  const h = holeD ? bestOf(lib, holeKind(holeD), holeD, (v) => ['hole_s', 'hole_m', 'hole_l'].includes(v.kind)) : null;
+  const rr = slotR ? bestOf(lib, 'radius', slotR, (v) => v.kind === 'radius') : null;
+  if (!h && !rr) return null;
+  if (!h || !rr) return h || rr;
+  const id = h.id + '+' + rr.id;
+  ONTO.virt = ONTO.virt || new Map();
+  if (!ONTO.virt.has(id)) ONTO.virt.set(id, { id, parts: [h.id, rr.id], kind: 'keyhole', name: 'Keyhole (' + h.name + ' + ' + rr.name + ')', desc: h.desc + ' + ' + rr.desc,
+    size: h.size, count: rr.count || 1, setup: h.setup, stats: h.stats, evidence: rr.evidence === 'issue' ? 'issue' : h.evidence, note: rr.note,
+    ops: [...h.ops, ...rr.ops.map((o) => ({ ...o, _from: 'radius' }))] });
+  return ONTO.virt.get(id);
+}
 function bindSource(model, lib, u) { // HAI region -> best known setup region of the source part
   const bind = new Map();
+  ONTO.virt = new Map();
   for (const r of model.reg.regions) {
     const kind = kindOf(r, u), size = sizeOf(r, u, kind);
+    if (kind === 'keyhole') { // the hole and the slot radius of the keyhole, from the region's concave cylinders
+      const rs = (r.facts.surfaces || []).filter((x) => x.kind === 'cylinder' && x.concave && x.radius).map((x) => x.radius * u);
+      const v = keyholeOf(lib, size, rs.length ? Math.min(...rs) : null);
+      r.kind = kind; r.sizeMm = size; r.slotR = rs.length ? Math.min(...rs) : null;
+      if (v) bind.set(r.id, { v, s: 0.9 });
+      continue;
+    }
     let best = null, bs = 0.45;
     for (const v of lib.regions) { const s = fit(v, kind, size); if (s > bs) { bs = s; best = v; } }
     r.kind = kind; r.sizeMm = size;
@@ -689,7 +715,8 @@ async function loadModels() {
     ONTO.src = sm; ONTO.tgt = tm; ONTO.lib = lib;
     ONTO.srcUnitMm = su || unitFromDims(sm, lib?.dims) || 1; ONTO.tgtUnitMm = tu || 1; ONTO.tgtUnitKnown = !!tu;
     ONTO.bind = lib ? bindSource(sm, lib, ONTO.srcUnitMm) : new Map();
-    tm.reg.regions.forEach((r) => { r.kind = kindOf(r, ONTO.tgtUnitMm); r.sizeMm = sizeOf(r, ONTO.tgtUnitMm, r.kind); });
+    tm.reg.regions.forEach((r) => { r.kind = kindOf(r, ONTO.tgtUnitMm); r.sizeMm = sizeOf(r, ONTO.tgtUnitMm, r.kind);
+      if (r.kind === 'keyhole') { const rs = (r.facts.surfaces || []).filter((x) => x.kind === 'cylinder' && x.concave && x.radius).map((x) => x.radius * ONTO.tgtUnitMm); r.slotR = rs.length ? Math.min(...rs) : null; } });
     ONTO.ready = true;
   } catch (e) { ONTO.modelErr = e.message; }
   renderBindCard(); renderNavAndSteps(); renderRegions();
@@ -699,12 +726,18 @@ const regsOf = (m, faces) => (m ? O.regionsOfFaces(m, faces) : []);
 // a known setup region (from the NC data) with its part, so plate P7 is not read as pair P7
 const vid = (v) => (ONTO.lib?.name || '').replace(/^MTC /, '') + ' ' + v.id;
 const boundOf = (srs) => srs.map((r) => ONTO.bind?.get(r.id)).filter(Boolean).sort((a, b) => b.s - a.s)[0]?.v || null;
+// The two names come from the vocabulary, read on each part on its own; the pair comes from HOOPS AI. When they disagree on a
+// pair HAI scores well, the vocabulary is the weak part: say so instead of implying the knowledge does not fit.
+function namesDiffer(p, sr, tr) {
+  if (!sr || !tr || O.primary(ONTO.src, sr) === O.primary(ONTO.tgt, tr)) return '';
+  return ' <span class="namediff" title="HOOPS AI pairs these regions (score ' + p.score.toFixed(2) + '); the vocabulary names them differently on each part. Trust the pair; the names are the app\'s reading.">names differ</span>';
+}
 function ontRow(p) { // under each pair in the step 3 list: what the two regions are, and the known setup region on the source side
   if (!ONTO.ready || !ONTO.src || !ONTO.tgt) return null;
   const sr = regsOf(ONTO.src, p.source.faces), tr = regsOf(ONTO.tgt, p.target.faces), v = boundOf(sr);
   const div = document.createElement('div'); div.className = 'cline';
   div.innerHTML = '<span class="concept" style="background:#4b5d78">' + escH(sr[0] ? fname(ONTO.src, sr[0]) : '–') + '</span><span class="arrow">→</span><span class="concept" style="background:#256195">'
-    + escH(tr[0] ? fname(ONTO.tgt, tr[0]) : '–') + '</span>' + (v ? ' <span class="st2 pass">' + escH(vid(v) + ' ' + v.name) + ' · ' + v.ops.length + ' op' + (v.ops.length > 1 ? 's' : '') + '</span>' : ' <span class="mut small">no known setup</span>');
+    + escH(tr[0] ? fname(ONTO.tgt, tr[0]) : '–') + '</span>' + namesDiffer(p, sr[0], tr[0]) + (v ? ' <span class="st2 pass">' + escH(vid(v) + ' ' + v.name) + ' · ' + v.ops.length + ' op' + (v.ops.length > 1 ? 's' : '') + '</span>' : ' <span class="mut small">no known setup</span>');
   return div;
 }
 function renderBindCard() {
@@ -715,7 +748,7 @@ function renderBindCard() {
   if (!ONTO.ready) { el.innerHTML = H + '<div class="note">HAI is listing the regions of both parts (once per part) and the known setup regions are being placed…</div>'; return; }
   const l = ONTO.lib;
   if (!l) { el.innerHTML = H + '<div class="warnbox">The source has no setup data: there is nothing to pass on.</div>'; return; }
-  const byV = new Map(); for (const [rid, b] of ONTO.bind) { if (!byV.has(b.v.id)) byV.set(b.v.id, []); byV.get(b.v.id).push(rid); }
+  const byV = new Map(); for (const [rid, b] of ONTO.bind) for (const id of b.v.parts || [b.v.id]) { if (!byV.has(id)) byV.set(id, []); byV.get(id).push(rid); }
   const withOps = (mapping.matched || []).filter((p) => boundOf(regsOf(ONTO.src, p.source.faces))).length;
   el.innerHTML = H + '<div class="stats3"><div><b>' + [...byV.keys()].length + '/' + l.regions.filter((r) => r.ops.length).length + '</b><span>setup regions placed on HAI regions</span></div><div><b>' + ONTO.bind.size + '</b><span>HAI regions with a setup</span></div><div><b>' + withOps + '/' + (mapping.matched || []).length + '</b><span>pairs carry operations</span></div></div>'
     + '<table class="cmpt" style="margin-top:6px"><tr><th>Known region</th><th>Operations</th><th>HAI regions</th></tr>' + l.regions.map((v) => '<tr><td><b>' + escH(vid(v)) + '</b> ' + escH(v.name) + '<div class="small mut">' + escH(v.desc) + '</div></td><td class="small">' + (v.ops.map((o) => escH(o.op)).join(', ') || '<span class="mut">none</span>') + '</td><td class="small">' + (byV.get(v.id)?.map((x) => 'S·' + x).join(', ') || '<span class="mut">not found</span>') + '</td></tr>').join('') + '</table>'
@@ -742,7 +775,8 @@ function buildWorkbench() {
     const kind = tr?.kind || 'other';
     const row = { id: label, pair: p, t: tr, tName: tr ? fname(T, tr) : 'region', kind, size: tr?.sizeMm ?? null, depth: depthOf(tr, tU), count: countOf(tr), score,
       setup: tr ? setupName(T, tr) : 'Setup 1 · Top', v: boundOf(srs), alts: [], status: 'new', byFamily: false };
-    row.alts = (ONTO.lib?.regions || []).filter((v) => v.ops.length).map((v) => ({ v, s: fit(v, kind, row.size) })).filter((x) => x.s > 0).sort((a, b) => b.s - a.s).map((x) => x.v);
+    row.slotR = tr?.slotR ?? null;
+    row.alts = [...(ONTO.lib?.regions || []), ...(ONTO.virt?.values() || [])].filter((v) => v.ops.length).map((v) => ({ v, s: fit(v, kind, row.size) })).filter((x) => x.s > 0).sort((a, b) => b.s - a.s).map((x) => x.v);
     // the HAI pair landed on a source region of another family (a hole on the engraving): use the nearest known region of
     // the target's family instead, and say so; with no such region the target region is new
     if (row.v && !fit(row.v, kind, row.size)) { row.pairV = row.v; row.v = null; }
@@ -780,11 +814,12 @@ function makeOps(row) {
     const reasons = [];
     let tool = { ...T, id: op.tool };
     // interpolation tools must fit the hole or slot: at most 80% of the target size
-    if (/Circular interpolate|Slot mill|Finish corners/.test(op.op) && row.size && dMm && dMm > 0.8 * (row.kind === 'radius' ? 2 * row.size : row.size)) {
-      const lim = 0.8 * (row.kind === 'radius' ? 2 * row.size : row.size);
+    const featD = op._from === 'radius' && row.slotR ? 2 * row.slotR : row.kind === 'radius' ? 2 * row.size : row.size; // the feature this tool cuts
+    if (/Circular interpolate|Slot mill|Finish corners/.test(op.op) && row.size && dMm && dMm > 0.8 * featD) {
+      const lim = 0.8 * featD;
       const swap = Object.entries(SETUP.tools).filter(([, x]) => /End mill/i.test(x.type) && x.dia * 25.4 <= lim).sort((a, b) => b[1].dia - a[1].dia)[0];
-      if (swap) { tool = { ...swap[1], id: swap[0] }; flags.push('size'); reasons.push('Ø' + fm(T.dia) + '″ is too large for Ø' + fm(row.size, 2) + ' mm: swapped to ' + swap[1].name); }
-      else { flags.push('tool'); reasons.push('no end mill of the source fits Ø' + fm(row.size, 2) + ' mm'); }
+      if (swap) { tool = { ...swap[1], id: swap[0] }; flags.push('size'); reasons.push('Ø' + fm(T.dia) + '″ is too large for Ø' + fm(featD, 2) + ' mm: swapped to ' + swap[1].name); }
+      else { flags.push('tool'); reasons.push('no end mill of the source fits Ø' + fm(featD, 2) + ' mm'); }
     }
     // reach: the stick-out must cover the target depth
     let length = 'Short', stick = tool.short;
@@ -803,7 +838,8 @@ function makeOps(row) {
     } else if (!sameTool) {
       const i = 1; rpm = tool.rpms?.[i] ?? rpm; ipm = tool.feeds?.[i] ?? ipm; basis = 'Medium speed and feed of the swapped tool (not tested on this region)';
     } else basis = 'The setting of the ' + (ONTO.lib?.nc || 1) + ' NC program' + ((ONTO.lib?.nc || 1) > 1 ? 's' : '') + ' (one setting, ' + (v.stats?.parts ?? ONTO.lib?.parts) + ' parts)';
-    if (v.evidence === 'issue') flags.push('issue');
+    const ownNote = !v.parts || op._from === 'radius'; // a keyhole's note and data issue belong to its slot radius, not to the hole
+    if (v.evidence === 'issue' && ownNote) flags.push('issue');
     if (v.stats?.fails?.length) flags.push('fail');
     if (ONTO.lib?.data === 'partial') flags.push('partial');
     if (!ONTO.tgtUnitKnown) flags.push('unit');
@@ -812,7 +848,7 @@ function makeOps(row) {
     const k = (row.count / cnt) * (row.depth && srcDepth && HOLE.has(row.kind) ? Math.max(1, row.depth / srcDepth) : 1);
     W.ops.push({ key: id(), region: row.id, regionName: row.tName, setup: row.setup, op: op.op, tool: tool.id, tool_name: tool.name, tool_type: tool.type, dia: tool.dia, length, stickout_in: stick,
       rpm, ipm, time: time != null ? Math.round(time * k * 100) / 100 : null, plate, flags: [...new Set(flags)], src: ONTO.lib?.id, srcName, src_region: v.id, src_op: op, strategy: op.strategy || [], strategy_src: op.strategy_src,
-      basis: [basis, ...reasons].join(' · ') + (row.byFamily && !ov ? ' · from the nearest ' + FAM[v.kind].toLowerCase() + ' region of the source' + (row.pairV ? ' (the HAI pair landed on ' + row.pairV.name.toLowerCase() + ')' : ' (no HAI pair)') : '') + (v.note ? ' · ' + v.note : '') });
+      basis: [basis, ...reasons].join(' · ') + (row.byFamily && !ov ? ' · from the nearest ' + FAM[v.kind].toLowerCase() + ' region of the source' + (row.pairV ? ' (the HAI pair landed on ' + row.pairV.name.toLowerCase() + ')' : ' (no HAI pair)') : '') + (v.note && ownNote ? ' · ' + v.note : '') });
   }
 }
 const accepted = (o) => !!ONTO.wb?.accepted[o.key];
@@ -882,7 +918,7 @@ function regionMap() {
   const W = ONTO.wb;
   return tbl(['', 'New part region', '', 'Setup could come from', 'Score', 'Operations', 'Decision'], W.rows.map((r) => {
     const ops = W.ops.filter((o) => o.region === r.id), acc = ops.filter(accepted).length, all = ops.length && acc === ops.length, v = r.src;
-    const opts = r.alts.map((x) => '<option value="' + x.id + '"' + (v === x ? ' selected' : '') + '>' + escH(vid(x) + ' ' + x.name + ' · ' + x.ops.length + ' ops' + (x === r.v ? (r.byFamily ? ' (by family)' : ' (HAI pair)') : '')) + '</option>').join('')
+    const opts = r.alts.map((x) => '<option value="' + escH(x.id) + '"' + (v === x ? ' selected' : '') + '>' + escH(vid(x) + ' ' + x.name + ' · ' + x.ops.length + ' ops' + (x === r.v ? (r.byFamily ? ' (by family)' : ' (HAI pair)') : '')) + '</option>').join('')
       + '<option value="none"' + (v ? '' : ' selected') + '>No source: plan in CAM</option>';
     const color = r.pair ? r.pair.color : '#8a96a8';
     const dec = all ? pill('pass', '✓ Accepted') + ' <button class="link" data-act="undo" data-id="' + escH(r.id) + '">Undo</button>'
@@ -996,7 +1032,7 @@ document.addEventListener('change', (e) => {
   const t = e.target, W = ONTO.wb; if (!W) return;
   if (t.dataset.act === 'srcpick') {
     const row = W.rows.find((r) => r.id === t.dataset.id);
-    const v = t.value === 'none' ? null : ONTO.lib.regions.find((x) => x.id === t.value);
+    const v = t.value === 'none' ? null : ONTO.lib.regions.find((x) => x.id === t.value) || ONTO.virt?.get(t.value) || null;
     if (v === row.v) delete W.overrides[row.id]; else W.overrides[row.id] = v;
     W.ops.filter((o) => o.region === row.id).forEach((o) => delete W.accepted[o.key]);
     makeOps(row); ONTO.sel = row.id; touch();

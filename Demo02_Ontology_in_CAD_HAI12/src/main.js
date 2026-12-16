@@ -576,6 +576,14 @@ for (const id of ['syncCam', 'alignCam']) $(id).addEventListener('change', async
   await resync();
 });
 $('triad').addEventListener('change', () => Promise.all(['tview', 'sview'].filter((k) => frames[k].ready).map((k) => tell(k, { cmd: 'triad', on: $('triad').checked }))));
+function renderPanel() {
+  const n = ONTO.step, el = document.querySelector('section.stp[data-step="' + n + '"]');
+  if (n < 3) return applyFolds();
+  const keep = $('panel').scrollTop;
+  el.innerHTML = [null, null, null, panel3, panel4, panel5, panel6][n]();
+  applyFolds();
+  $('panel').scrollTop = keep;
+}
 // collapsible cards: click a card title to fold it; folded cards stay folded when the panel is drawn again
 const FOLDED = new Set();
 const cardKey = (c) => (c.closest('section.stp')?.dataset.step || '') + '|' + (c.querySelector(':scope > h3')?.textContent || '').replace(/\d+/g, '#').trim();

@@ -247,6 +247,11 @@
          "path": "params.concave_share",
          "op": "==",
          "value": 1
+        },
+        {
+         "path": "params.coaxial_cyls",
+         "op": "==",
+         "value": 1
         }
        ]
       },
@@ -680,6 +685,38 @@
      "path": "params.on_envelope",
      "op": ">=",
      "value": 1
+    }
+   ]
+  },
+  "Keyhole": {
+   "label": "Keyhole",
+   "parent": "CutFeature",
+   "desc": "A round hole with a narrower slot or radius beside it: concave cylinders on parallel axes that are not coaxial, of clearly different radii",
+   "where": [
+    {
+     "path": "shape",
+     "op": "==",
+     "value": "Flat + cylinder faces"
+    },
+    {
+     "path": "params.concave_share",
+     "op": ">=",
+     "value": 0.6
+    },
+    {
+     "path": "params.cyl_parallel",
+     "op": "==",
+     "value": 1
+    },
+    {
+     "path": "params.coaxial_cyls",
+     "op": "==",
+     "value": 0
+    },
+    {
+     "path": "params.cyl_radius_ratio",
+     "op": ">=",
+     "value": 1.4
     }
    ]
   }
