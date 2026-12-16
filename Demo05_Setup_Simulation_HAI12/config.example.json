@@ -1,0 +1,12 @@
+{
+  "haiPython": "C:\\Users\\<you>\\.conda\\envs\\hoops_ai_12\\python.exe",
+  "haiPackages": "C:\\path\\to\\tutorials_data_1.2\\packages",
+  "envFile": ".env",
+  "nistDemoFolder": "C:\\path\\to\\NIST-PMI-STEP-Files\\Data For Demo",
+  "port": 3304,
+  "dataDir": "../Demo01_Shape_and_Region_mapping_HAI12/data",
+  "qifRoot": "C:\\path\\to\\NIST-PMI-STEP-Files\\Data For Demo",
+  "setupLibrary": "../Demo04_Setup_and_Fixtures_HAI12/data/mtc_setup_library",
+  "ncFolder": "C:\\path\\to\\mtc\\NC Code",
+  "fixturesFolder": "C:\\path\\to\\Fixtures"
+}
