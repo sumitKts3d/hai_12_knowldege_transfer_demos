@@ -16,7 +16,8 @@ Each demo stands on its own, and later demos build on the earlier ones.
 | 03 | [Inspection planning](Demo03_Inspection_Planning_HAI12/) | Reuse a known part's QIF inspection plan on a new part: shape search with QIF badges, region mapping, QIF features placed on HAI regions, check workbench with ISO 286 tolerance prediction and QIF 3 export; Box and NIST episodes | v1 |
 | 04 | [Setup and fixtures](Demo04_Setup_and_Fixtures_HAI12/) | Reuse a known part's machining setup on a new part: shape search over the MTC setup library (parts with NC programs), known setup regions placed on HAI regions, operations with tool-fit and reach checks and the tested speed/feed of the 20-plate experiment, setup sheet export | v1 |
 | 05 | [Setup simulation](Demo05_Setup_Simulation_HAI12/) | Demo 04 plus NC playback: the known part's real NC programs drawn on it as toolpaths per setup and tool, placed by fit (part box + HAI hole facts), with a vise; the setups proposed for the new part with their regions and operations | v1 |
-| 06 | *planned* | Sheet metal knowledge transfer (no ontology); then CAE, injection moulding, PMI transfer | — |
+| 06 | [Sheet-metal transfer](Demo06_Sheet_Metal_Transfer_HAI12/) | Reuse a known sheet-metal part's process on a new part, without ontology: shape search over parts with a process record, bends/flats/openings read from HAI face facts, bend order, punch and die, hole method, PEM hardware and K-factor carried through HAI pairs and re-checked (gauge, force, minimum flange, PEM edge distance), process sheet export | v1 |
+| 07 | *planned* | CAE, injection moulding, PMI transfer | — |
 
 ## How the demos fit together
 

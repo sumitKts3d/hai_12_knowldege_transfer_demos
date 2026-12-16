@@ -1,0 +1,1185 @@
+{
+ "about": "Process data of the KNOWN sheet-metal parts (Demo 06), computed from their layout (parts.json) with published rules.\n\nEvery value says where it comes from:\n- V-die opening: AMADA tooling catalogue, material thickness 0.5-2.5 mm -> V = 6 x t (3-8 mm -> 8 x t), rounded up to a\n  standard die (6, 8, 10, 12, 16, 20, 25 mm). The Fabricator: 8 x t is the common rule, never less than 6 x t.\n- Air-bend force, mild steel: tons per inch = 575 x t^2 / V / 12 (t and V in inches; The Fabricator, \"Choose the right\n  press brake tooling\"), times the bend length. Reported in tonnes-force and kN (1 short ton = 8.896 kN).\n- Minimum formed flange: rule of thumb 0.7 x V + t (the flange must span the die shoulder); labelled as such.\n- K-factor 0.42 for air-bent mild steel with r = t (SendCutSend: K usually 0.30-0.50). Bend allowance\n  BA = pi/180 x angle x (r + K x t); flat blank = sum of flats (between tangent lines) + sum of BA, by the bend length.\n- Bend order and punch: shop practice by family (outer bends first; a gooseneck punch where a formed flange points back\n  at the punch); labelled \"rule-based\".\n- Holes: turret punch when a standard round or obround tool exists, laser otherwise; cut-outs laser. PEM self-clinching\n  nuts (PennEngineering types S/CLS metric): mounting hole M3 4.22, M4 5.41, M5 6.35 mm; shank -1 for sheet >= 1.0 mm,\n  -2 for >= 1.4 mm; min distance hole centre to edge M3 4.8, M4 6.9, M5 7.1 mm.",
+ "K": 0.42,
+ "parts": [
+  {
+   "part": "SM-L-120",
+   "file": "SM-L-120.step",
+   "family": "L",
+   "material": "CRS (mild steel)",
+   "t": 2.0,
+   "r": 2.0,
+   "K": 0.42,
+   "V": 12,
+   "bends": [
+    {
+     "id": "B1",
+     "angle": 90,
+     "dir": "up",
+     "r": 2.0,
+     "length": 120,
+     "flanges": [
+      60,
+      40
+     ],
+     "seq": 1,
+     "flip": false,
+     "punch": "Straight punch 88\u00b0, R2.0",
+     "die": "V12 die 88\u00b0 (V = 12 mm)",
+     "V": 12,
+     "tonnes": 2.7,
+     "kN": 26.4,
+     "min_flange": 10.4,
+     "backgauge": 44.0,
+     "ok": true,
+     "axis_point": [
+      60.0,
+      0,
+      3.0
+     ],
+     "axis_dir": [
+      0,
+      1,
+      0
+     ],
+     "BA": 4.461
+    }
+   ],
+   "cuts": [
+    {
+     "id": "H1",
+     "kind": "pem",
+     "size": "M4",
+     "d": 5.41,
+     "flat": "F1",
+     "center": [
+      30.0,
+      30,
+      0.0
+     ],
+     "axis": [
+      -0.0,
+      0,
+      1.0
+     ],
+     "method": "Turret punch",
+     "tool": "Round \u00d85.41",
+     "hardware": {
+      "part": "PEM CLS-M4-2",
+      "thread": "M4",
+      "min_edge": 6.9,
+      "side": "punch side"
+     }
+    },
+    {
+     "id": "H2",
+     "kind": "pem",
+     "size": "M4",
+     "d": 5.41,
+     "flat": "F1",
+     "center": [
+      30.0,
+      90,
+      0.0
+     ],
+     "axis": [
+      -0.0,
+      0,
+      1.0
+     ],
+     "method": "Turret punch",
+     "tool": "Round \u00d85.41",
+     "hardware": {
+      "part": "PEM CLS-M4-2",
+      "thread": "M4",
+      "min_edge": 6.9,
+      "side": "punch side"
+     }
+    },
+    {
+     "id": "H3",
+     "kind": "clear",
+     "size": "M5",
+     "d": 5.5,
+     "flat": "F2",
+     "center": [
+      63.0,
+      25,
+      27.0
+     ],
+     "axis": [
+      -1.0,
+      0,
+      6.123233995736766e-17
+     ],
+     "method": "Turret punch",
+     "tool": "Round \u00d85.50"
+    },
+    {
+     "id": "H4",
+     "kind": "clear",
+     "size": "M5",
+     "d": 5.5,
+     "flat": "F2",
+     "center": [
+      63.0,
+      95,
+      27.0
+     ],
+     "axis": [
+      -1.0,
+      0,
+      6.123233995736766e-17
+     ],
+     "method": "Turret punch",
+     "tool": "Round \u00d85.50"
+    }
+   ],
+   "flats": [
+    {
+     "id": "F1",
+     "len": 60
+    },
+    {
+     "id": "F2",
+     "len": 40
+    }
+   ],
+   "blank": {
+    "L": 104.46,
+    "W": 120,
+    "note": "sum of flats + bend allowances (K = 0.42)"
+   },
+   "ops": [
+    "Laser: blank outline",
+    "Turret punch: 4 holes / slots",
+    "Deburr",
+    "PEM insertion: 2 nuts",
+    "Press brake: 1 bends"
+   ]
+  },
+  {
+   "part": "SM-U-100",
+   "file": "SM-U-100.step",
+   "family": "U",
+   "material": "CRS (mild steel)",
+   "t": 2.0,
+   "r": 2.0,
+   "K": 0.42,
+   "V": 12,
+   "bends": [
+    {
+     "id": "B1",
+     "angle": 90,
+     "dir": "up",
+     "r": 2.0,
+     "length": 160,
+     "flanges": [
+      35,
+      100
+     ],
+     "seq": 1,
+     "flip": false,
+     "punch": "Straight punch 88\u00b0, R2.0",
+     "die": "V12 die 88\u00b0 (V = 12 mm)",
+     "V": 12,
+     "tonnes": 3.59,
+     "kN": 35.2,
+     "min_flange": 10.4,
+     "backgauge": 39.0,
+     "ok": true,
+     "axis_point": [
+      35.0,
+      0,
+      3.0
+     ],
+     "axis_dir": [
+      0,
+      1,
+      0
+     ],
+     "BA": 4.461
+    },
+    {
+     "id": "B2",
+     "angle": 90,
+     "dir": "up",
+     "r": 2.0,
+     "length": 160,
+     "flanges": [
+      100,
+      35
+     ],
+     "seq": 2,
+     "flip": false,
+     "punch": "Gooseneck punch 88\u00b0, R2.0",
+     "die": "V12 die 88\u00b0 (V = 12 mm)",
+     "V": 12,
+     "tonnes": 3.59,
+     "kN": 35.2,
+     "min_flange": 10.4,
+     "backgauge": 39.0,
+     "ok": true,
+     "axis_point": [
+      35.00000000000001,
+      0,
+      103.0
+     ],
+     "axis_dir": [
+      0,
+      1,
+      0
+     ],
+     "BA": 4.461
+    }
+   ],
+   "cuts": [
+    {
+     "id": "H1",
+     "kind": "pem",
+     "size": "M5",
+     "d": 6.35,
+     "flat": "F2",
+     "center": [
+      38.0,
+      40,
+      53.0
+     ],
+     "axis": [
+      -1.0,
+      0,
+      6.123233995736766e-17
+     ],
+     "method": "Turret punch",
+     "tool": "Round \u00d86.35",
+     "hardware": {
+      "part": "PEM CLS-M5-2",
+      "thread": "M5",
+      "min_edge": 7.1,
+      "side": "punch side"
+     }
+    },
+    {
+     "id": "H2",
+     "kind": "pem",
+     "size": "M5",
+     "d": 6.35,
+     "flat": "F2",
+     "center": [
+      38.0,
+      120,
+      53.0
+     ],
+     "axis": [
+      -1.0,
+      0,
+      6.123233995736766e-17
+     ],
+     "method": "Turret punch",
+     "tool": "Round \u00d86.35",
+     "hardware": {
+      "part": "PEM CLS-M5-2",
+      "thread": "M5",
+      "min_edge": 7.1,
+      "side": "punch side"
+     }
+    },
+    {
+     "id": "H3",
+     "kind": "cutout",
+     "size": null,
+     "l": 40,
+     "w": 30,
+     "flat": "F2",
+     "center": [
+      38.0,
+      80,
+      53.0
+     ],
+     "axis": [
+      -1.0,
+      0,
+      6.123233995736766e-17
+     ],
+     "method": "Laser",
+     "tool": null
+    },
+    {
+     "id": "H4",
+     "kind": "clear",
+     "size": "M4",
+     "d": 4.5,
+     "flat": "F1",
+     "center": [
+      19.25,
+      80,
+      0.0
+     ],
+     "axis": [
+      -0.0,
+      0,
+      1.0
+     ],
+     "method": "Turret punch",
+     "tool": "Round \u00d84.50"
+    },
+    {
+     "id": "H5",
+     "kind": "clear",
+     "size": "M4",
+     "d": 4.5,
+     "flat": "F3",
+     "center": [
+      15.750000000000007,
+      80,
+      106.0
+     ],
+     "axis": [
+      -1.2246467991473532e-16,
+      0,
+      -1.0
+     ],
+     "method": "Turret punch",
+     "tool": "Round \u00d84.50"
+    }
+   ],
+   "flats": [
+    {
+     "id": "F1",
+     "len": 35
+    },
+    {
+     "id": "F2",
+     "len": 100
+    },
+    {
+     "id": "F3",
+     "len": 35
+    }
+   ],
+   "blank": {
+    "L": 178.92,
+    "W": 160,
+    "note": "sum of flats + bend allowances (K = 0.42)"
+   },
+   "ops": [
+    "Laser: blank outline + cut-outs",
+    "Turret punch: 4 holes / slots",
+    "Deburr",
+    "PEM insertion: 2 nuts",
+    "Press brake: 2 bends"
+   ]
+  },
+  {
+   "part": "SM-Z-80",
+   "file": "SM-Z-80.step",
+   "family": "Z",
+   "material": "CRS (mild steel)",
+   "t": 1.5,
+   "r": 1.5,
+   "K": 0.42,
+   "V": 10,
+   "bends": [
+    {
+     "id": "B1",
+     "angle": 90,
+     "dir": "up",
+     "r": 1.5,
+     "length": 80,
+     "flanges": [
+      30,
+      45
+     ],
+     "seq": 1,
+     "flip": false,
+     "punch": "Straight punch 88\u00b0, R1.5",
+     "die": "V10 die 88\u00b0 (V = 10 mm)",
+     "V": 10,
+     "tonnes": 1.21,
+     "kN": 11.9,
+     "min_flange": 8.5,
+     "backgauge": 33.0,
+     "ok": true,
+     "axis_point": [
+      30.0,
+      0,
+      2.25
+     ],
+     "axis_dir": [
+      0,
+      1,
+      0
+     ],
+     "BA": 3.346
+    },
+    {
+     "id": "B2",
+     "angle": 90,
+     "dir": "down",
+     "r": 1.5,
+     "length": 80,
+     "flanges": [
+      45,
+      30
+     ],
+     "seq": 2,
+     "flip": true,
+     "punch": "Straight punch 88\u00b0, R1.5",
+     "die": "V10 die 88\u00b0 (V = 10 mm)",
+     "V": 10,
+     "tonnes": 1.21,
+     "kN": 11.9,
+     "min_flange": 8.5,
+     "backgauge": 33.0,
+     "ok": true,
+     "axis_point": [
+      34.5,
+      0,
+      47.25
+     ],
+     "axis_dir": [
+      0,
+      1,
+      0
+     ],
+     "BA": 3.346
+    }
+   ],
+   "cuts": [
+    {
+     "id": "H1",
+     "kind": "clear",
+     "size": "M4",
+     "d": 4.5,
+     "flat": "F1",
+     "center": [
+      15.0,
+      20,
+      0.0
+     ],
+     "axis": [
+      -0.0,
+      0,
+      1.0
+     ],
+     "method": "Turret punch",
+     "tool": "Round \u00d84.50"
+    },
+    {
+     "id": "H2",
+     "kind": "clear",
+     "size": "M4",
+     "d": 4.5,
+     "flat": "F1",
+     "center": [
+      15.0,
+      60,
+      0.0
+     ],
+     "axis": [
+      -0.0,
+      0,
+      1.0
+     ],
+     "method": "Turret punch",
+     "tool": "Round \u00d84.50"
+    },
+    {
+     "id": "H3",
+     "kind": "pem",
+     "size": "M3",
+     "d": 4.22,
+     "flat": "F3",
+     "center": [
+      49.5,
+      40,
+      49.5
+     ],
+     "axis": [
+      -0.0,
+      0,
+      1.0
+     ],
+     "method": "Turret punch",
+     "tool": "Round \u00d84.22",
+     "hardware": {
+      "part": "PEM CLS-M3-2",
+      "thread": "M3",
+      "min_edge": 4.8,
+      "side": "punch side"
+     }
+    },
+    {
+     "id": "H4",
+     "kind": "slot",
+     "size": null,
+     "l": 16,
+     "w": 6,
+     "flat": "F2",
+     "center": [
+      32.25,
+      40,
+      24.75
+     ],
+     "axis": [
+      -1.0,
+      0,
+      6.123233995736766e-17
+     ],
+     "method": "Turret punch",
+     "tool": "Obround 16x6"
+    }
+   ],
+   "flats": [
+    {
+     "id": "F1",
+     "len": 30
+    },
+    {
+     "id": "F2",
+     "len": 45
+    },
+    {
+     "id": "F3",
+     "len": 30
+    }
+   ],
+   "blank": {
+    "L": 111.69,
+    "W": 80,
+    "note": "sum of flats + bend allowances (K = 0.42)"
+   },
+   "ops": [
+    "Laser: blank outline",
+    "Turret punch: 4 holes / slots",
+    "Deburr",
+    "PEM insertion: 1 nuts",
+    "Press brake: 2 bends"
+   ]
+  },
+  {
+   "part": "SM-HAT-60",
+   "file": "SM-HAT-60.step",
+   "family": "HAT",
+   "material": "CRS (mild steel)",
+   "t": 1.5,
+   "r": 1.5,
+   "K": 0.42,
+   "V": 10,
+   "bends": [
+    {
+     "id": "B1",
+     "angle": 90,
+     "dir": "down",
+     "r": 1.5,
+     "length": 150,
+     "flanges": [
+      20,
+      30
+     ],
+     "seq": 1,
+     "flip": false,
+     "punch": "Straight punch 88\u00b0, R1.5",
+     "die": "V10 die 88\u00b0 (V = 10 mm)",
+     "V": 10,
+     "tonnes": 2.27,
+     "kN": 22.3,
+     "min_flange": 8.5,
+     "backgauge": 23.0,
+     "ok": true,
+     "axis_point": [
+      20.0,
+      0,
+      -2.25
+     ],
+     "axis_dir": [
+      0,
+      1,
+      0
+     ],
+     "BA": 3.346
+    },
+    {
+     "id": "B2",
+     "angle": 90,
+     "dir": "up",
+     "r": 1.5,
+     "length": 150,
+     "flanges": [
+      30,
+      60
+     ],
+     "seq": 3,
+     "flip": false,
+     "punch": "Gooseneck punch 88\u00b0, R1.5",
+     "die": "V10 die 88\u00b0 (V = 10 mm)",
+     "V": 10,
+     "tonnes": 2.27,
+     "kN": 22.3,
+     "min_flange": 8.5,
+     "backgauge": 33.0,
+     "ok": true,
+     "axis_point": [
+      24.500000000000004,
+      0,
+      -32.25
+     ],
+     "axis_dir": [
+      0,
+      1,
+      0
+     ],
+     "BA": 3.346
+    },
+    {
+     "id": "B3",
+     "angle": 90,
+     "dir": "up",
+     "r": 1.5,
+     "length": 150,
+     "flanges": [
+      60,
+      30
+     ],
+     "seq": 4,
+     "flip": false,
+     "punch": "Gooseneck punch 88\u00b0, R1.5",
+     "die": "V10 die 88\u00b0 (V = 10 mm)",
+     "V": 10,
+     "tonnes": 2.27,
+     "kN": 22.3,
+     "min_flange": 8.5,
+     "backgauge": 33.0,
+     "ok": true,
+     "axis_point": [
+      84.5,
+      0,
+      -32.25
+     ],
+     "axis_dir": [
+      0,
+      1,
+      0
+     ],
+     "BA": 3.346
+    },
+    {
+     "id": "B4",
+     "angle": 90,
+     "dir": "down",
+     "r": 1.5,
+     "length": 150,
+     "flanges": [
+      30,
+      20
+     ],
+     "seq": 2,
+     "flip": false,
+     "punch": "Straight punch 88\u00b0, R1.5",
+     "die": "V10 die 88\u00b0 (V = 10 mm)",
+     "V": 10,
+     "tonnes": 2.27,
+     "kN": 22.3,
+     "min_flange": 8.5,
+     "backgauge": 23.0,
+     "ok": true,
+     "axis_point": [
+      89.0,
+      0,
+      -2.25
+     ],
+     "axis_dir": [
+      0,
+      1,
+      0
+     ],
+     "BA": 3.346
+    }
+   ],
+   "cuts": [
+    {
+     "id": "H1",
+     "kind": "clear",
+     "size": "M4",
+     "d": 4.5,
+     "flat": "F1",
+     "center": [
+      10.0,
+      30,
+      0.0
+     ],
+     "axis": [
+      -0.0,
+      0,
+      1.0
+     ],
+     "method": "Turret punch",
+     "tool": "Round \u00d84.50"
+    },
+    {
+     "id": "H2",
+     "kind": "clear",
+     "size": "M4",
+     "d": 4.5,
+     "flat": "F1",
+     "center": [
+      10.0,
+      120,
+      0.0
+     ],
+     "axis": [
+      -0.0,
+      0,
+      1.0
+     ],
+     "method": "Turret punch",
+     "tool": "Round \u00d84.50"
+    },
+    {
+     "id": "H3",
+     "kind": "clear",
+     "size": "M4",
+     "d": 4.5,
+     "flat": "F5",
+     "center": [
+      99.0,
+      30,
+      0.0
+     ],
+     "axis": [
+      -0.0,
+      0,
+      1.0
+     ],
+     "method": "Turret punch",
+     "tool": "Round \u00d84.50"
+    },
+    {
+     "id": "H4",
+     "kind": "clear",
+     "size": "M4",
+     "d": 4.5,
+     "flat": "F5",
+     "center": [
+      99.0,
+      120,
+      0.0
+     ],
+     "axis": [
+      -0.0,
+      0,
+      1.0
+     ],
+     "method": "Turret punch",
+     "tool": "Round \u00d84.50"
+    },
+    {
+     "id": "H5",
+     "kind": "pem",
+     "size": "M5",
+     "d": 6.35,
+     "flat": "F3",
+     "center": [
+      54.5,
+      75,
+      -34.5
+     ],
+     "axis": [
+      -0.0,
+      0,
+      1.0
+     ],
+     "method": "Turret punch",
+     "tool": "Round \u00d86.35",
+     "hardware": {
+      "part": "PEM CLS-M5-2",
+      "thread": "M5",
+      "min_edge": 7.1,
+      "side": "punch side"
+     }
+    }
+   ],
+   "flats": [
+    {
+     "id": "F1",
+     "len": 20
+    },
+    {
+     "id": "F2",
+     "len": 30
+    },
+    {
+     "id": "F3",
+     "len": 60
+    },
+    {
+     "id": "F4",
+     "len": 30
+    },
+    {
+     "id": "F5",
+     "len": 20
+    }
+   ],
+   "blank": {
+    "L": 173.38,
+    "W": 150,
+    "note": "sum of flats + bend allowances (K = 0.42)"
+   },
+   "ops": [
+    "Laser: blank outline",
+    "Turret punch: 5 holes / slots",
+    "Deburr",
+    "PEM insertion: 1 nuts",
+    "Press brake: 4 bends"
+   ]
+  },
+  {
+   "part": "SM-J-70",
+   "file": "SM-J-70.step",
+   "family": "J",
+   "material": "CRS (mild steel)",
+   "t": 2.0,
+   "r": 2.0,
+   "K": 0.42,
+   "V": 12,
+   "bends": [
+    {
+     "id": "B1",
+     "angle": 90,
+     "dir": "up",
+     "r": 2.0,
+     "length": 100,
+     "flanges": [
+      15,
+      50
+     ],
+     "seq": 1,
+     "flip": false,
+     "punch": "Straight punch 88\u00b0, R2.0",
+     "die": "V12 die 88\u00b0 (V = 12 mm)",
+     "V": 12,
+     "tonnes": 2.25,
+     "kN": 22.0,
+     "min_flange": 10.4,
+     "backgauge": 19.0,
+     "ok": true,
+     "axis_point": [
+      15.0,
+      0,
+      3.0
+     ],
+     "axis_dir": [
+      0,
+      1,
+      0
+     ],
+     "BA": 4.461
+    },
+    {
+     "id": "B2",
+     "angle": 90,
+     "dir": "up",
+     "r": 2.0,
+     "length": 100,
+     "flanges": [
+      50,
+      70
+     ],
+     "seq": 2,
+     "flip": false,
+     "punch": "Straight punch 88\u00b0, R2.0",
+     "die": "V12 die 88\u00b0 (V = 12 mm)",
+     "V": 12,
+     "tonnes": 2.25,
+     "kN": 22.0,
+     "min_flange": 10.4,
+     "backgauge": 54.0,
+     "ok": true,
+     "axis_point": [
+      15.000000000000004,
+      0,
+      53.0
+     ],
+     "axis_dir": [
+      0,
+      1,
+      0
+     ],
+     "BA": 4.461
+    },
+    {
+     "id": "B3",
+     "angle": 90,
+     "dir": "up",
+     "r": 2.0,
+     "length": 100,
+     "flanges": [
+      70,
+      40
+     ],
+     "seq": 3,
+     "flip": false,
+     "punch": "Gooseneck punch 88\u00b0, R2.0",
+     "die": "V12 die 88\u00b0 (V = 12 mm)",
+     "V": 12,
+     "tonnes": 2.25,
+     "kN": 22.0,
+     "min_flange": 10.4,
+     "backgauge": 44.0,
+     "ok": true,
+     "axis_point": [
+      -55.0,
+      0,
+      53.00000000000001
+     ],
+     "axis_dir": [
+      0,
+      1,
+      0
+     ],
+     "BA": 4.461
+    }
+   ],
+   "cuts": [
+    {
+     "id": "H1",
+     "kind": "pem",
+     "size": "M4",
+     "d": 5.41,
+     "flat": "F3",
+     "center": [
+      -19.999999999999996,
+      30,
+      56.00000000000001
+     ],
+     "axis": [
+      -1.2246467991473532e-16,
+      0,
+      -1.0
+     ],
+     "method": "Turret punch",
+     "tool": "Round \u00d85.41",
+     "hardware": {
+      "part": "PEM CLS-M4-2",
+      "thread": "M4",
+      "min_edge": 6.9,
+      "side": "punch side"
+     }
+    },
+    {
+     "id": "H2",
+     "kind": "pem",
+     "size": "M4",
+     "d": 5.41,
+     "flat": "F3",
+     "center": [
+      -19.999999999999996,
+      70,
+      56.00000000000001
+     ],
+     "axis": [
+      -1.2246467991473532e-16,
+      0,
+      -1.0
+     ],
+     "method": "Turret punch",
+     "tool": "Round \u00d85.41",
+     "hardware": {
+      "part": "PEM CLS-M4-2",
+      "thread": "M4",
+      "min_edge": 6.9,
+      "side": "punch side"
+     }
+    },
+    {
+     "id": "H3",
+     "kind": "slot",
+     "size": null,
+     "l": 20,
+     "w": 6.4,
+     "flat": "F2",
+     "center": [
+      18.0,
+      50,
+      28.0
+     ],
+     "axis": [
+      -1.0,
+      0,
+      6.123233995736766e-17
+     ],
+     "method": "Turret punch",
+     "tool": "Obround 20x6.4"
+    }
+   ],
+   "flats": [
+    {
+     "id": "F1",
+     "len": 15
+    },
+    {
+     "id": "F2",
+     "len": 50
+    },
+    {
+     "id": "F3",
+     "len": 70
+    },
+    {
+     "id": "F4",
+     "len": 40
+    }
+   ],
+   "blank": {
+    "L": 188.38,
+    "W": 100,
+    "note": "sum of flats + bend allowances (K = 0.42)"
+   },
+   "ops": [
+    "Laser: blank outline",
+    "Turret punch: 3 holes / slots",
+    "Deburr",
+    "PEM insertion: 2 nuts",
+    "Press brake: 3 bends"
+   ]
+  },
+  {
+   "part": "SM-L-80-T15",
+   "file": "SM-L-80-T15.step",
+   "family": "L",
+   "material": "CRS (mild steel)",
+   "t": 1.5,
+   "r": 1.5,
+   "K": 0.42,
+   "V": 10,
+   "bends": [
+    {
+     "id": "B1",
+     "angle": 90,
+     "dir": "up",
+     "r": 1.5,
+     "length": 80,
+     "flanges": [
+      45,
+      30
+     ],
+     "seq": 1,
+     "flip": false,
+     "punch": "Straight punch 88\u00b0, R1.5",
+     "die": "V10 die 88\u00b0 (V = 10 mm)",
+     "V": 10,
+     "tonnes": 1.21,
+     "kN": 11.9,
+     "min_flange": 8.5,
+     "backgauge": 33.0,
+     "ok": true,
+     "axis_point": [
+      45.0,
+      0,
+      2.25
+     ],
+     "axis_dir": [
+      0,
+      1,
+      0
+     ],
+     "BA": 3.346
+    }
+   ],
+   "cuts": [
+    {
+     "id": "H1",
+     "kind": "pem",
+     "size": "M3",
+     "d": 4.22,
+     "flat": "F1",
+     "center": [
+      22.5,
+      20,
+      0.0
+     ],
+     "axis": [
+      -0.0,
+      0,
+      1.0
+     ],
+     "method": "Turret punch",
+     "tool": "Round \u00d84.22",
+     "hardware": {
+      "part": "PEM CLS-M3-2",
+      "thread": "M3",
+      "min_edge": 4.8,
+      "side": "punch side"
+     }
+    },
+    {
+     "id": "H2",
+     "kind": "pem",
+     "size": "M3",
+     "d": 4.22,
+     "flat": "F1",
+     "center": [
+      22.5,
+      60,
+      0.0
+     ],
+     "axis": [
+      -0.0,
+      0,
+      1.0
+     ],
+     "method": "Turret punch",
+     "tool": "Round \u00d84.22",
+     "hardware": {
+      "part": "PEM CLS-M3-2",
+      "thread": "M3",
+      "min_edge": 4.8,
+      "side": "punch side"
+     }
+    },
+    {
+     "id": "H3",
+     "kind": "clear",
+     "size": "M3",
+     "d": 3.4,
+     "flat": "F2",
+     "center": [
+      47.25,
+      40,
+      17.25
+     ],
+     "axis": [
+      -1.0,
+      0,
+      6.123233995736766e-17
+     ],
+     "method": "Turret punch",
+     "tool": "Round \u00d83.40"
+    }
+   ],
+   "flats": [
+    {
+     "id": "F1",
+     "len": 45
+    },
+    {
+     "id": "F2",
+     "len": 30
+    }
+   ],
+   "blank": {
+    "L": 78.35,
+    "W": 80,
+    "note": "sum of flats + bend allowances (K = 0.42)"
+   },
+   "ops": [
+    "Laser: blank outline",
+    "Turret punch: 3 holes / slots",
+    "Deburr",
+    "PEM insertion: 2 nuts",
+    "Press brake: 1 bends"
+   ]
+  }
+ ]
+}

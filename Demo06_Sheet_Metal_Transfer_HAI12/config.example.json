@@ -1,0 +1,7 @@
+{
+  "haiPython": "C:\\Users\\<you>\\.conda\\envs\\hoops_ai_12\\python.exe",
+  "haiPackages": "C:\\path\\to\\tutorials_data_1.2\\packages",
+  "envFile": ".env",
+  "port": 3305,
+  "dataDir": "data"
+}
